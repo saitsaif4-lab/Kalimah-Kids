@@ -4592,6 +4592,7 @@ const hudWelcomed=()=>{try{if(localStorage.getItem(HWK)==='1')return true}catch(
 {const _is=A.istart;A.istart=(...a)=>{if(document.querySelector('.intro2'))try{localStorage.setItem(HWK,'1')}catch(e){}return _is(...a)}}
 R.intro=()=>{
   if(hudWelcomed())return _introOrig();
+  preload('hwt');
   const L=me(),hi=L?`Assalamu ʿalaykum, ${esc(L.name)}!`:'Assalamu ʿalaykum!';
   app.innerHTML=`<main class="intro intro2">${ISKY()}
    <div class="iwrap">
@@ -4604,7 +4605,8 @@ R.intro=()=>{
    </div></main>`;
 };
 A.i2say=()=>{const b=document.querySelector('.i2bub');if(!b)return;const h=document.querySelector('.i2hud');if(h){h.classList.remove('hop');void h.offsetWidth;h.classList.add('hop')}
-  if(curLang()==='en')gSpeak(b.textContent)};
+  // Dec 8: Hudhud's recorded welcome (t1 in pack hwt); the device voice if the clip can't play
+  playFile('t1',err=>{if(err&&curLang()==='en')gSpeak(b.textContent)},'hwt')};
 
 /* ---- the tour ---- */
 const TOUR=[
@@ -4621,7 +4623,7 @@ const TOUR=[
 ];
 let TT=null;
 function tourText(i){const L=me();return TOUR[i][1].replace('@',L?L.name:'friend')}
-function tourEnd(){if(!TT)return;try{if(synth)synth.cancel()}catch(e){}const L=me();if(L&&!L.tour){L.tour=1;save()}
+function tourEnd(){if(!TT)return;try{if(synth)synth.cancel()}catch(e){}try{stopAudio()}catch(e){}const L=me();if(L&&!L.tour){L.tour=1;save()}
   clearInterval(TT.watch);TT.el.remove();window.removeEventListener('resize',tourPlace);document.removeEventListener('keydown',tourKey);document.documentElement.classList.remove('touring');TT=null}
 function tourKey(e){if(!TT)return;if(e.key==='Escape')tourEnd();else if(e.key==='Enter'||e.key==='ArrowRight'){e.preventDefault();tourGo(TT.i+1)}else if(e.key==='ArrowLeft'&&TT.i>0)tourGo(TT.i-1)}
 function tourPlace(){
@@ -4650,11 +4652,12 @@ function tourGo(i){
   else window.scrollTo({top:0,behavior:'auto'});
   card.classList.remove('pop');void card.offsetWidth;card.classList.add('pop');
   requestAnimationFrame(()=>{tourPlace();card.querySelector('[data-t="next"]').focus({preventScroll:true})});
+  // Dec 8: tour stop i is Hudhud's recorded line t(i+2) (T2-T11 in the script); the device voice if it can't play
   try{if(synth)synth.cancel()}catch(e){}
-  if(curLang()==='en'&&!TT.quiet)gSpeak(tourText(i));
+  playFile('t'+(i+2),err=>{if(err&&TT&&TT.i===i&&curLang()==='en')gSpeak(tourText(i))},'hwt');
 }
 function tourStart(){
-  if(TT||view!=='home')return;closeSheet();
+  if(TT||view!=='home')return;closeSheet();preload('hwt');
   const el=document.createElement('div');el.id='tour';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Tour with Hudhud');
   el.innerHTML=`<div class="tring" hidden></div><div class="tcard"><span class="tbird">${pic('🐦')}</span><div class="tbub"><small class="tname">Hudhud</small><p class="tsay" aria-live="polite"></p>
     <div class="trow"><button class="tbtn ghost" data-t="skip">Skip</button><button class="tbtn ghost" data-t="back" aria-label="Back">‹</button><span class="tdots" aria-hidden="true"></span><button class="tbtn go" data-t="next">Next</button></div></div></div>`;

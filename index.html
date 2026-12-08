@@ -1106,6 +1106,14 @@ html.ur .tbtn[data-t="back"]{transform:scaleX(-1)}
 .tourbtn{margin-top:14px;display:inline-flex;align-items:center;gap:8px;--s:24px}
 @keyframes tpop{from{transform:scale(.85);opacity:.3}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.i2hud,.i2hud.hop,.i2bub,.i2brand,.tcard.pop .tbub{animation:none!important}.tring,.tcard{transition:none}}
+
+/* Dec 8: locked grammar lessons, and word cards read aloud */
+.gcard.glock{opacity:.6;filter:grayscale(.7)}
+.gcard.glock small{font-weight:700}
+.gsoon{margin:8px 0 0;font-weight:700;font-size:14px;color:var(--soft,#666)}
+#gst .gw[data-a]{cursor:pointer}
+#gst .gw.on{border-color:#FFD24A;box-shadow:0 0 0 3px #FFD24A,0 4px 0 rgba(0,0,0,.12);transform:scale(1.04);transition:transform .15s}
+@media (prefers-reduced-motion:reduce){#gst .gw.on{transform:none}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -4559,7 +4567,7 @@ try{window.KK22={SU,SN,LESSONS,sqMake,sqKeys,sqDone,sqKnows,SQK,SQL,know:p=>know
    device voice and the lesson moves on when it ends; a speaker button on Hudhud's speech bubble plays it again.
    Lines without a recording still use the device voice when "read aloud" is on. (8 Dec: the child's lines were taken
    out of the lessons, so Hudhud says everything.) */
-const VH={"g1":{"p":"hh1","k":["h1_1","h1_2","h1_3","h1_4","h1_5","h1_6","h1_7"]}};   // lesson id -> {p: pack, k: [clip key for Hudhud's 1st line, 2nd line, ...]}
+const VH={"g1":{"p":"hh1","k":["h1_1","h1_2","h1_3","h1_4","h1_5","h1_6","h1_7"]},"g6":{"p":"hh2","k":["h2_1","h2_2","h2_3","h2_4","h2_5","h2_6"]},"g7":{"p":"hh3","k":["h3_1","h3_2","h3_3","h3_4","h3_5","h3_6"]},"g8":{"p":"hh4","k":["h4_1","h4_2","h4_3","h4_4","h4_5","h4_6"]},"g9":{"p":"hh5","k":["h5_1","h5_2","h5_3","h5_4","h5_5"]}};   // lesson id -> {p: pack, k: [clip key for Hudhud's 1st line, 2nd line, ...]}
 function hudKey(gi,k){
   const g=GRL[gi],v=g&&VH[g.id];if(!v)return null;const sc=g.sc[k];if(!sc||sc[0]!=='t'||sc[1]!=='h')return null;
   let n=0;for(let i=0;i<k;i++)if(g.sc[i][0]==='t'&&g.sc[i][1]==='h')n++;
@@ -4672,6 +4680,55 @@ A.tour=()=>{closeSheet();if(view!=='home')go('home');setTimeout(tourStart,250)};
 /* "Tour with Hudhud" in the learner sheet (A.who is defined later in the page script, so wrap it once the script has run) */
 setTimeout(()=>{const _aw=A.who;A.who=(...a)=>{const r=_aw(...a);try{if(me()&&!panel.querySelector('[data-a="tour"]'))panel.insertAdjacentHTML('beforeend',`<button class="btn ghost sm tourbtn" data-a="tour">${pic('🐦')} Tour with Hudhud</button>`)}catch(e){}return r}},0);
 try{window.KK25={tourStart,tourEnd,tourGo,TOUR,state:()=>TT&&{i:TT.i}}}catch(e){}
+
+/* ---------- Dec 8: grammar lessons 1-5 ready, with voices; lessons 6-19 locked ----------
+   Saif: "for the grammar lessons can you lock after lesson 5". Lessons 6-19 (Grammar page order, GORD) show as
+   "Coming soon" and can't be opened from anywhere. Raise GOPEN as more lessons are recorded.
+   In lessons 1-5:
+   - the Quran words ("Listen in the Quran") are Shaykh Mishary Alafasy, cut from his ayah recordings
+     (pack gq, keys sssaaawww); other words keep Quran.com's word-by-word audio;
+   - the word cards are in Saif's voice (his ElevenLabs clone; pack gw, keys <lesson id>_<scene>_<card>):
+     each card is read as it appears, and tapping a card reads it again. */
+const GOPEN=5;
+const gLocked=id=>GORD.indexOf(id)>=GOPEN;
+const GQK=["001002001", "001002004", "075010004", "075027002", "085011012", "085011013", "085011014", "088021003", "090001001", "091001001", "091001002", "091002001", "094001001", "096002001", "096008002", "097005002", "101002001", "105001007", "106003002", "106003003", "106003004", "107003003", "109004002", "112001001", "112001002", "113001004", "113002001", "114001004", "114005003", "114005004", "114005005"];   // Mishary word clips present (pack gq)
+const GWK=["g1_2_0", "g1_2_1", "g1_2_2", "g1_4_0", "g1_4_1", "g1_4_2", "g1_4_3", "g1_7_0", "g1_7_1", "g1_7_2", "g1_10_0", "g1_10_1", "g1_10_2", "g1_10_3", "g6_1_0", "g6_3_0", "g6_3_1", "g6_5_0", "g6_5_1", "g6_9_0", "g6_9_1", "g6_12_0", "g6_12_1", "g6_12_2", "g7_2_0", "g7_2_1", "g7_3_0", "g7_3_1", "g7_7_0", "g7_7_1", "g7_11_0", "g8_2_0", "g8_2_1", "g8_3_0", "g8_3_1", "g8_10_0", "g8_10_1", "g9_1_0", "g9_1_1", "g9_1_2", "g9_1_3", "g9_3_0", "g9_3_1", "g9_8_0", "g9_8_1", "g9_11_0", "g9_11_1", "g9_11_2", "g9_11_3"];   // word-card clips present (pack gw)
+{const _c=gCard;gCard=function(p,id,n){
+  if(!gLocked(id))return _c(p,id,n);
+  const i=GRL.findIndex(g=>g.id===id),g=GRL[i];if(!g)return '';
+  return `<button class="gcard glock" data-a="glock" data-v="${i}" style="--tint:${g.c}"><span class="gnum">${n}</span><span class="gtx"><b>${g.t}</b><span class="ar" lang="ar">${g.ar}</span><small>🔒 Coming soon</small></span></button>`;
+}}
+A.glock=()=>toast('Coming soon, in sha Allah! Hudhud is still getting this lesson ready.');
+{const _gl=A.gl;A.gl=v=>{const g=GRL[+v];if(g&&gLocked(g.id))return A.glock();_gl(v)}}
+{const _r=R.gl;R.gl=(...a)=>{const g=GRL[ctx.gi];if(g&&gLocked(g.id)){setTimeout(()=>{A.glock();go('grammar')},0);app.innerHTML='';return}
+  if(GQK.length)preload('gq');if(GWK.length)preload('gw');return _r(...a)}}
+{const _rg=R.grammar;R.grammar=(...a)=>{const r=_rg(...a);try{const p=document.querySelector('.gpage .ght p');
+  if(p&&GORD.length>GOPEN)p.insertAdjacentHTML('afterend',`<p class="gsoon">🔒 Lessons ${GOPEN+1} to ${GORD.length} are coming soon.</p>`);emojify(document.querySelector('.gsoon'))}catch(e){}return r}}
+
+/* Mishary for the lesson's Quran words */
+{const _gp=gPlay;gPlay=function(q,i,done){
+  const k=code(q[0],q[1],q[2]);if(!GQK.includes(k))return _gp(q,i,done);
+  document.querySelectorAll('.gql .qline').forEach((b,j)=>b.classList.toggle('on',j===i));
+  playFile(k,()=>{document.querySelectorAll('.gql .qline').forEach(b=>b.classList.remove('on'));if(done)done()},'gq');
+}}
+
+/* word cards read aloud */
+const gwKey=(g,k,j)=>`${g.id}_${k}_${j}`;
+const gwOn=j=>document.querySelectorAll('#gst .gw').forEach((el,i)=>el.classList.toggle('on',i===j));
+{const _gs=gShow;gShow=function(){_gs();try{
+  const g=GRL[ctx.gi],k=ctx.k,sc=g&&g.sc[k];if(!sc||sc[0]!=='b')return;
+  const keys=sc[1].map((_,j)=>gwKey(g,k,j));if(!keys.every(x=>GWK.includes(x)))return;
+  document.querySelectorAll('#gst .gw').forEach((el,j)=>{el.dataset.a='gwsay';el.dataset.v=j;el.setAttribute('role','button');el.tabIndex=0;el.setAttribute('aria-label','Hear it again')});
+  if(!ctx.play||k>=g.sc.length-1)return;
+  gClear();const tok=ctx.tok;
+  const live=()=>view==='gl'&&ctx.tok===tok&&ctx.play;
+  const seq=j=>{if(!live())return;
+    if(j>=keys.length){gTimer=setTimeout(()=>{if(live()){ctx.k++;gShow()}},1300);return}
+    gwOn(j);playFile(keys[j],()=>{if(ctx.tok===tok)gwOn(-1);if(live())gTimer=setTimeout(()=>seq(j+1),450)},'gw')};
+  gTimer=setTimeout(()=>seq(0),500);
+}catch(e){}}}
+A.gwsay=v=>{const g=GRL[ctx.gi],k=ctx.k;if(!g)return;gClear();ctx.tok=(ctx.tok||0)+1;gwOn(+v);playFile(gwKey(g,k,+v),()=>gwOn(-1),'gw')};
+try{window.KK26={GOPEN,gLocked,GQK,GWK}}catch(e){}
 
 /* v21: Urdu as well as English. Each learner has a language (English / اردو), chosen on the welcome page, in "Who's learning?" and on the grown-ups page.
    In Urdu the page turns right to left, Urdu text uses Noto Naskh Arabic (Nastaliq until 7 Dec: its tall letters spilled out of buttons), and every English text on screen is looked up in the Urdu pack (lang/ur.json, loaded only when Urdu is on).

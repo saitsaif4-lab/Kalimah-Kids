@@ -3901,7 +3901,9 @@ async function qlRef(){const u='ql/ref.json';let c=null,r=null;try{c=await cache
   try{if((!r||!r.ok)&&c)r=await c.match(u);if(r&&r.ok)QL.ref=await r.json()}catch(e){}}
 QL.asr=(a,maxTok,cands)=>new Promise(res=>{if(QL.st!=='ready'||!QL.w){res({text:''});return}const id=++QL.id;QL.cb[id]=res;QL.w.postMessage({t:'asr',id,audio:a,maxTok,cands:cands?cands.map(c=>c.w):null},[a.buffer])});
 /* turned on before on this phone: get it ready in the background whenever the hifz pages open */
-const qlAuto=()=>{if(qlPref()==='1')QL.load()};
+// Dec 9: Saif asked for the Quran listener to be on automatically. It now starts (one download, then kept on the
+// phone) whenever My Hifz is opened, unless a grown-up chose "use the phone's listener" (stored as '0').
+const qlAuto=()=>{if(qlPref()!=='0'&&QL.can()&&QL.st!=='failed')QL.load()};
 function qlLine(){
   if(!QL.can())return '';
   if(QL.st==='ready')return `<span class="qlon">🎧 Quran listener on</span> <button class="lnk" data-a="qloff">use the phone’s listener</button>`;

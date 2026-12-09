@@ -3458,7 +3458,7 @@ A.abone=v=>{const i=+v,l=ABL[i],e=abEx(i),p=P();
     <p class="lab">Its shapes</p>
     <div class="abforms">${abForms(l[0]).map(([t,f])=>`<span><b lang="ar">${f}</b><small>${t}</small></span>`).join('')}</div>
     <p class="lab">In the Quran</p>
-    <button class="abex" data-a="abexs" data-v="${i}"><span class="em" style="--s:44px">${e.p}</span><span class="abew"><b lang="ar">${abHi(e.ar,l[0])}</b><small>${e.tl?e.tl+' · ':''}${e.m}</small></span><span class="abspk">${IC.spk}</span></button>
+    <button class="abex" data-a="abexs" data-v="${i}"><span class="em" style="--s:44px">${e.p&&e.p.startsWith('svg:')?pic(e.p):e.p}</span><span class="abew"><b lang="ar">${abHi(e.ar,l[0])}</b><small>${e.tl?e.tl+' · ':''}${e.m}</small></span><span class="abspk">${IC.spk}</span></button>
     <div class="abnav">${i>0?`<button class="btn ghost sm" data-a="abone" data-v="${i-1}">${IC.left||'‹'} ${ABL[i-1][2]}</button>`:'<span></span>'}${i<27?`<button class="btn sm" data-a="abone" data-v="${i+1}">${ABL[i+1][2]} ${IC.right}</button>`:`<button class="btn sm" data-a="abq">Letter quiz 🎯</button>`}</div>
     <button class="btn ghost" data-a="close">Close</button></div>`);
   setTimeout(()=>abSay(l[1]),250)};
@@ -3495,7 +3495,7 @@ R.abj=()=>{const p=P(),dn=ctx.dn||{};
    <p class="sinfo">Most letters hold hands with the next letter, so their shapes change. Tap “Join” to make each word.</p>
    <div class="abjoin">${ABJ.map(([u,j],n)=>{const w=U.find(x=>x.id===u).w[j],ls=abSplit(w[0]);return `<div class="abjw${dn[n]?' done':''}" id="abj${n}">
      <div class="abparts" dir="rtl" lang="ar">${ls.map(c=>`<span>${c}</span>`).join('<i>+</i>')}</div>
-     <div class="abwhole"><span class="em" style="--s:34px">${w[3]}</span><b lang="ar">${w[0]}</b><small>${w[1]} · ${w[2]}</small></div>
+     <div class="abwhole"><span class="em" style="--s:34px">${w[3]&&w[3].startsWith('svg:')?pic(w[3]):w[3]}</span><b lang="ar">${w[0]}</b><small>${w[1]} · ${w[2]}</small></div>
      <button class="btn sm${dn[n]?' ghost':''}" data-a="abjn" data-v="${n}">${dn[n]?IC.spk+' Listen':'Join'}</button></div>`}).join('')}</div>
    <button class="btn" data-a="abjq">🎯 Play: which word is it?</button>
   </main>`};

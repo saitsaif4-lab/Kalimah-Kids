@@ -4920,6 +4920,20 @@ const ABLOG=[];
 for(const r of ['ab','abl','abv']){const _r=R[r];if(_r)R[r]=(...a)=>{try{preload('ab')}catch(e){}return _r(...a)}}
 window.KK28={ABN,ex:i=>abEx(i),log:ABLOG,ae:()=>({src:!!AE.src,paused:AE.paused,t:AE.currentTime,dur:AE.duration,err:AE.error&&AE.error.code})};
 
+/* ---------- Dec 9: "Next surah" after reciting a surah ----------
+   Saif: "Is there a way on the hifz bit to click next after reciting one surah and go to the next one? At the moment you have to go back to the menu."
+   After the last part (or the whole surah) is recited, the results show "Next surah: <name> ➜", the next stop on the journey
+   (Al-Fatihah, An-Nas … An-Naba, then Juz Tabārak once it is open). It opens that surah's page. It is the main button once the
+   surah is memorised; before that, "Try again" stays first. */
+const hNextSurah=num=>{const i=HZALL.indexOf(num);return i>=0?HZALL[i+1]:undefined};
+{const _hr=hresult;hresult=function(st,by,again){_hr(st,by,again);try{
+  const num=ctx.num,k=ctx.k,ps=partsOf(num);if(!(k<0||k===ps.length-1))return;
+  const nx=hNextSurah(num),p=P();if(!nx||(JT.includes(nx)&&!jtOpen(p)))return;
+  const done=!!(hget(p,num)||{}).m,b=document.querySelector('#hctl [data-a="hagain"]');if(!b)return;
+  b.insertAdjacentHTML('beforebegin',`<button class="btn${done?'':' ghost'}" data-a="hsnext" data-v="${nx}">Next surah: ${esc(SU[SN[nx]].n)} ➜</button>`)}catch(e){}}}
+A.hsnext=v=>{stopAudio();A.hs(v)};
+window.KK29={next:hNextSurah};
+
 function hcert(){
   const L=me(),p=P(),all=ctx.h==='ja'||ctx.h==='jt',jt=ctx.h==='jt',c=all?(jt?11:37):Math.max(1,+ctx.h||1),ms=HZALL.filter(n=>hmem(p,n)).map(n=>[hget(p,n).m,n]).sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0);
   const d=all?(jt?JT:JA).map(n=>(hget(p,n)||{}).m||'').sort().pop():(ms[c-1]||[today()])[0],dt=new Date((d||today())+'T12:00:00'),list=all?[]:ms.slice(0,c).map(x=>SU[SN[x[1]]].n);

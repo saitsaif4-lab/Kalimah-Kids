@@ -965,6 +965,7 @@ body:has(.intro){background:#1B1846}
 .abt.met::after{content:"✓";position:absolute;top:4px;left:7px;font-size:12px;font-weight:900;color:#2f9e5b}
 .abone{text-align:center}
 .abbig{font-family:"Scheherazade New",serif;font-size:110px;line-height:1.25;font-weight:700;color:var(--tq)}
+.abbig.d{padding-bottom:.12em}.abbig.dd{padding-bottom:.34em}
 .abnm{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
 .abnm b{font-family:Fredoka,Nunito,sans-serif;font-weight:600;font-size:24px}
 .abnm .ar{font-family:"Scheherazade New",serif;font-size:26px}
@@ -1120,6 +1121,12 @@ html.ur .tbtn[data-t="back"]{transform:scaleX(-1)}
 #gst .gw[data-a]{cursor:pointer}
 #gst .gw.on{border-color:#FFD24A;box-shadow:0 0 0 3px #FFD24A,0 4px 0 rgba(0,0,0,.12);transform:scale(1.04);transition:transform .15s}
 @media (prefers-reduced-motion:reduce){#gst .gw.on{transform:none}}
+
+.lrnman{display:grid;gap:10px;margin:10px 0 6px}
+.lrnrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:12px 14px;border-radius:16px;background:var(--card,#fff);box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.lrnrow .em{font-size:26px}.lrnrow b{flex:1 1 120px;font-size:17px}
+.lrnrow .btn.warn{background:#C8553D;color:#fff;border-color:#C8553D}
+.hpriv{margin:6px 0 0;font-size:13.5px;color:var(--soft)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -1747,7 +1754,7 @@ R.parents=()=>{
    <form id="pzf" class="pzf"><label class="lab" for="pzn">New prize</label><input type="text" id="pzn" maxlength="40" placeholder="e.g. Extra 15 minutes at the park" required><div class="pzrow"><label class="lab" for="pzc">Stars</label><input type="text" id="pzc" inputmode="numeric" pattern="[0-9]*" maxlength="4" value="50"><label class="lab" for="pze">Picture</label><select id="pze">${['🎁','🍦','🛝','📚','🧸','🎨','🍕','🎈','⚽','🎬'].map(e=>`<option>${e}</option>`).join('')}</select></div><button class="btn alt" type="submit">Add prize</button></form>
    ${aboutPanel()}
    <h2>About hifz checking</h2><p class="note">When a child recites, the app listens with the device’s own speech recognition (in the Kalimah app, Safari or Chrome) or with Claude’s dictation on a computer, and lights up each word it hears. It is forgiving, but it can still miss words, especially with young voices or background noise. Any time, you can tap “A grown-up will listen instead” and give the stars yourself. Kalimah keeps nothing: the words it hears are only shown on the screen, and a “record yourself” clip is thrown away when it’s closed.</p>
-   <h2>Credits</h2><div class="credits"><p>Surah videos: made by your family.</p><p>Quran text: the Uthmani text of the King Fahd Complex mushaf, via the open-source quran-json project (Tanzil and QuranEnc).</p><p>Ayah recitation: Shaykh Mishary Rashid Alafasy, from everyayah.com’s verse-by-verse recordings (via QuranHub’s mirror), used under everyayah’s licence. The word highlighting follows timings made automatically for this app, so it can be a fraction early or late.</p><p>Single-word recitation: Quran.com’s word-by-word audio, made available for app use by the Noor Al-Imaan project.</p><p>Word meanings: simplified for children from Quran.com’s word-by-word English. The Urdu was written for this app. Please check anything you’re unsure of with a teacher.</p><p>Illustrations: Microsoft Fluent Emoji 3D (MIT licence). Story scenes drawn for this app; no prophet, angel or Maryam is ever shown. People in the word pictures are drawn without faces.</p><p>Recitation checking: the Quran listener, Tarteel’s open Quran-trained speech model (whisper-base-ar-quran, Apache 2.0 licence), run on the device with ONNX Runtime and Transformers.js, so recordings never leave the phone. Otherwise the device’s own speech recognition (Apple or Google), or Claude’s dictation.</p><p>Grammar: the order of the lessons is similar to the Madinah Arabic books (Book 1, by Dr V. Abdur Rahim) and, for doing words, Gateway to Arabic (by Dr Imran Hamza Alawiye). The lessons, examples and quizzes were written for this app and are not taken from those books.</p><p>Word counts: the Quranic Arabic Corpus.</p><p>Voices: Saif Sait and Ayesha Ashraf. Saif reads the prophet stories, the Quran Words and the grammar word cards (his own voice, made with ElevenLabs). Ayesha is Hudhud in the welcome, the tour and the grammar lessons. The letter names in Alif Ba are read by an ElevenLabs voice (The Arabic Coach). Quran recitation in the stories and the grammar lessons: Mishary Alafasy.</p><p>Fonts: Scheherazade New (SIL), Fredoka, Nunito and, for Urdu, Noto Naskh Arabic, under the SIL Open Font License.</p></div></main>`;
+   <h2>Credits</h2><div class="credits"><p>Surah videos: made by your family.</p><p>Quran text: the Uthmani text of the King Fahd Complex mushaf, via the open-source quran-json project (Tanzil and QuranEnc).</p><p>Quran text source: Tanzil Project, tanzil.net (Creative Commons Attribution 3.0).</p><p>Ayah recitation: Shaykh Mishary Rashid Alafasy, from everyayah.com’s verse-by-verse recordings (via QuranHub’s mirror), used under everyayah’s licence. The word highlighting follows timings made automatically for this app, so it can be a fraction early or late.</p><p>Single-word recitation: Quran.com’s word-by-word audio, made available for app use by the Noor Al-Imaan project.</p><p>Word meanings: simplified for children from Quran.com’s word-by-word English. The Urdu was written for this app. Please check anything you’re unsure of with a teacher.</p><p>Illustrations: Microsoft Fluent Emoji 3D (MIT licence). Story scenes drawn for this app; no prophet, angel or Maryam is ever shown. People in the word pictures are drawn without faces.</p><p>Recitation checking: the Quran listener, Tarteel’s open Quran-trained speech model (whisper-base-ar-quran, Apache 2.0 licence), run on the device with ONNX Runtime and Transformers.js, so recordings never leave the phone. Otherwise the device’s own speech recognition (Apple or Google), or Claude’s dictation.</p><p>Grammar: the order of the lessons is similar to the Madinah Arabic books (Book 1, by Dr V. Abdur Rahim) and, for doing words, Gateway to Arabic (by Dr Imran Hamza Alawiye). The lessons, examples and quizzes were written for this app and are not taken from those books.</p><p>Word counts: the Quranic Arabic Corpus (corpus.quran.com), Copyright (C) 2011 Kais Dukes, GNU General Public Licence.</p><p>Voices: Saif Sait and Ayesha Ashraf. Saif reads the prophet stories, the Quran Words and the grammar word cards (his own voice, made with ElevenLabs). Ayesha is Hudhud in the welcome, the tour and the grammar lessons. The letter names in Alif Ba are read by an ElevenLabs voice (The Arabic Coach). Quran recitation in the stories and the grammar lessons: Mishary Alafasy.</p><p>Fonts: Scheherazade New (SIL), Fredoka, Nunito and, for Urdu, Noto Naskh Arabic, under the SIL Open Font License.</p></div></main>`;
   document.getElementById('pzf').addEventListener('submit',e=>{e.preventDefault();const n=document.getElementById('pzn').value.trim().slice(0,40),c=Math.max(1,Math.min(9999,parseInt(document.getElementById('pzc').value,10)||0)),em=document.getElementById('pze').value;if(!n||!c)return;S.prizes=(S.prizes||[]).concat({id:'z'+Date.now().toString(36),name:n,cost:c,e:em});save();R.parents()});
 };
 
@@ -3452,7 +3459,7 @@ R.abl=()=>{const p=P();
   </main>`};
 A.abone=v=>{const i=+v,l=ABL[i],e=abEx(i),p=P();
   if(!p.hi['abl:'+i]){p.hi['abl:'+i]=1;save();earn(1);const b=document.querySelector(`.abt[data-v="${i}"]`);if(b)b.classList.add('met');if(abMet(p)===28)setTimeout(()=>toast('MashaAllah! You have met all 28 letters 🎉'),600)}
-  openSheet(`<div class="abone"><div class="abbig" lang="ar">${l[0]}</div>
+  openSheet(`<div class="abone"><div class="abbig${'جحخعغم'.includes(l[0])?' dd':'رزسشصضقلنيو'.includes(l[0])?' d':''}" lang="ar">${l[0]}</div>
     <div class="abnm"><b>${l[2]}</b><span class="ar" lang="ar">${l[1]}</span><button class="btn alt sm" data-a="abname" data-v="${i}">${IC.spk} Say it</button></div>
     <p class="abtip">${l[3]}</p>
     <p class="lab">Its shapes</p>
@@ -4933,6 +4940,32 @@ const hNextSurah=num=>{const i=HZALL.indexOf(num);return i>=0?HZALL[i+1]:undefin
   b.insertAdjacentHTML('beforebegin',`<button class="btn${done?'':' ghost'}" data-a="hsnext" data-v="${nx}">Next surah: ${esc(SU[SN[nx]].n)} ➜</button>`)}catch(e){}}}
 A.hsnext=v=>{stopAudio();A.hs(v)};
 window.KK29={next:hNextSurah};
+
+/* ---------- grown-ups: remove a learner or reset their progress; a privacy line on the recite screen ---------- */
+let LCF=null;   // a pending confirmation {a:'del'|'reset', id, t}
+const lcfOn=(a,id)=>LCF&&LCF.a===a&&LCF.id===id&&Date.now()-LCF.t<8000;
+function lrnPanel(){
+  if(!S.learners.length)return '';
+  return `<h2>Learners on this device</h2>
+  <p class="note">Progress is kept only on this device. Resetting starts a learner again from the beginning; removing deletes the learner and their progress. Neither can be undone.</p>
+  <div class="lrnman">${S.learners.map(l=>{const r=lcfOn('reset',l.id),d=lcfOn('del',l.id);return `<div class="lrnrow"><span class="em">${av(l.av)}</span><b>${esc(l.name)}</b>
+   <button class="btn ghost sm${r?' warn':''}" data-a="lrnreset" data-v="${esc(l.id)}">${r?'Tap again to reset':'Reset progress'}</button>
+   <button class="btn ghost sm${d?' warn':''}" data-a="lrndel" data-v="${esc(l.id)}">${d?'Tap again to remove':'Remove learner'}</button></div>`}).join('')}</div>`;
+}
+{const _rp=R.parents;R.parents=()=>{_rp();try{const h=[...document.querySelectorAll('#app main h2')].find(x=>x.textContent==='Progress'),last=[...document.querySelectorAll('#app .pcardp')].pop();
+  const at=last||h;if(at)at.insertAdjacentHTML('afterend',lrnPanel())}catch(e){}}}
+const lrnRefresh=()=>{const y=window.scrollY;R.parents();window.scrollTo(0,y)};
+A.lrnreset=v=>{const l=S.learners.find(x=>x.id===v);if(!l)return;
+  if(!lcfOn('reset',v)){LCF={a:'reset',id:v,t:Date.now()};lrnRefresh();return}
+  LCF=null;delete S.prog[v];P(v);save();toast(`${l.name}’s progress was reset.`);lrnRefresh()};
+A.lrndel=v=>{const l=S.learners.find(x=>x.id===v);if(!l)return;
+  if(!lcfOn('del',v)){LCF={a:'del',id:v,t:Date.now()};lrnRefresh();return}
+  LCF=null;S.learners=S.learners.filter(x=>x.id!==v);delete S.prog[v];
+  if(S.cur===v)S.cur=S.learners[0]?S.learners[0].id:null;save();toast(`${l.name} was removed from this device.`);
+  if(S.learners.length)lrnRefresh();else go('home')};
+/* one line for children under the microphone: nothing they say is kept */
+{const _hc=hctl;hctl=function(){_hc();try{if(!ctx.kind)return;const m=document.getElementById('hmsg');if(m&&!document.getElementById('hpriv'))m.insertAdjacentHTML('afterend','<p class="hpriv" id="hpriv">🔒 Your voice isn’t saved. The app only shows the words it hears.</p>')}catch(e){}}}
+window.KK30={panel:lrnPanel,S:()=>S,P:id=>P(id),go:(v,c)=>go(v,c),save:()=>save(),view:()=>view};
 
 function hcert(){
   const L=me(),p=P(),all=ctx.h==='ja'||ctx.h==='jt',jt=ctx.h==='jt',c=all?(jt?11:37):Math.max(1,+ctx.h||1),ms=HZALL.filter(n=>hmem(p,n)).map(n=>[hget(p,n).m,n]).sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0);

@@ -1479,7 +1479,7 @@ function playFile(c,done,id){
   id=id||packFor(c);const my=++aeTok;try{if(synth)synth.cancel()}catch(e){}
   aeDone=null;try{AE.pause()}catch(e){}
   const fail=()=>{if(my===aeTok&&done)done(true)};
-  const start=u=>{if(my!==aeTok)return;AE.src=u;aeDone=err=>{if(my===aeTok&&done)done(err)};try{const p=AE.play();if(p&&p.catch)p.catch(()=>{if(my===aeTok&&aeDone){const f=aeDone;aeDone=null;f(true)}})}catch(e){const f=aeDone;aeDone=null;if(f)f(true)}};
+  const start=u=>{if(my!==aeTok)return;AE._q=/^\d+$/.test(c);AE.src=u;aeDone=err=>{if(my===aeTok&&done)done(err)};try{const p=AE.play();if(p&&p.catch)p.catch(()=>{if(my===aeTok&&aeDone){const f=aeDone;aeDone=null;f(true)}})}catch(e){const f=aeDone;aeDone=null;if(f)f(true)}};
   const u=urlSync(c,id);if(u){start(u);return}
   loadPack(id).then(()=>{const v=urlSync(c,id);v?start(v):fail()}).catch(fail);
 }
@@ -2171,7 +2171,7 @@ function playM(num,ai,o,done){
   const tick=()=>{if(my!==aeTok){clearInterval(mPoll);return}const ms=AE.currentTime*1000;
     if(o.onw&&T.length){let w=-1;for(let i=0;i<T.length;i++)if(ms>=T[i][0]-60)w=i;if(w!==lastW){lastW=w;o.onw(ai,w)}}
     if(to!=null&&ms>=to){aeDone=null;try{AE.pause()}catch(e){}fin(false)}};
-  const start=u=>{if(my!==aeTok)return;AE.src=u;aeDone=err=>fin(err);try{const p=AE.play();if(p&&p.catch)p.catch(()=>{if(my===aeTok&&aeDone){aeDone=null;fin(true)}})}catch(e){aeDone=null;fin(true);return}clearInterval(mPoll);mPoll=setInterval(tick,40)};
+  const start=u=>{if(my!==aeTok)return;AE._q=true;AE.src=u;aeDone=err=>fin(err);try{const p=AE.play();if(p&&p.catch)p.catch(()=>{if(my===aeTok&&aeDone){aeDone=null;fin(true)}})}catch(e){aeDone=null;fin(true);return}clearInterval(mPoll);mPoll=setInterval(tick,40)};
   const u=urlSync(c,id);if(u){start(u);return}
   loadPack(id).then(()=>{const v=urlSync(c,id);v?start(v):fin(true)}).catch(()=>fin(true));
 }
@@ -2296,7 +2296,7 @@ A.hmic=()=>{
   if(view!=='hr')return;
   if(ctx.ph==='on'){ctx.ph='fin';hctl();hearStop();return}
   if(ctx.ph!=='idle')return;
-  TH=littleNow()?.5:.6;
+  TH=.5;  /* Dec 21: the gentler word matching for everyone: it checks memory, not pronunciation, and children's voices are hard to hear */
   stopAudio();ctx.txt='';ctx.ph='on';
   const ok=hearStart((t,alts)=>{if(view==='hr')hupd(t,alts)},err=>{if(view==='hr')hdone(err)});
   if(!ok){ctx.ph='idle';ctx.kind=null}else if(HS){ctx.kind=HS.k;if(HS.k==='q'){ctx.micWait=true;HS.ready=()=>{ctx.micWait=false;if(view==='hr'&&ctx.ph==='on')hctl()}}}
@@ -2307,8 +2307,20 @@ function hupd(t,alts){ctx.txt=t;ctx.alts=alts||null;if(ctx.upT)return;const run=
 function hnextWords(){const ps=partsOf(ctx.num),q=ps[ctx.k+1];if(!q)return [];const s=SU[SN[ctx.num]],o=[];q.some(ai=>s.a[ai].some(w=>{o.push(AN0(w[0]));return o.length>=6}));return o}
 /* phones often miss little words (و، في، من، لا…). One missed between two words it heard is counted as said.
    Longer words are never filled in, so a skipped word still shows. The Quran listener hears little words itself, so it doesn't need this. */
-function hfill(nextHeard){const lit=littleNow();if(ctx.kind==='q'&&!lit)return;const E=ctx.E,n=E.length,G=ctx.got,H=ctx.hint,ok=i=>G.has(i)||H.has(i),mx=lit?5:3;
+function hfill(nextHeard){hfill0(nextHeard);hgap(nextHeard)}
+function hfill0(nextHeard){const lit=littleNow();if(ctx.kind==='q'&&!lit)return;const E=ctx.E,n=E.length,G=ctx.got,H=ctx.hint,ok=i=>G.has(i)||H.has(i),mx=lit?5:3;
   for(let i=1;i<n;i++){if(ok(i)||E[i].r.length>mx)continue;if(ok(i-1)&&(i+1<n?G.has(i+1):nextHeard))G.add(i)}}
+/* Dec 21 (Saif): his daughter recited every word and still got 1 star, because no listener catches every word of a child's
+   voice (on his daughters' recordings the Quran listener caught 80 to 90%). A run of one or two words it missed, with words
+   heard on both sides, is counted as said: the child clearly went on through them. At the very start, one or two words count
+   when the two words after them were heard. Three or more words in a row, a whole ayah, and the words after the child
+   stopped are never filled in, so forgetting still shows. */
+function hgap(nextHeard){const E=ctx.E,n=E.length,G=ctx.got,H=ctx.hint,ok=i=>G.has(i)||H.has(i);
+  for(let i=0;i<n;){if(ok(i)){i++;continue}let j=i;while(j<n&&!ok(j))j++;
+    const len=j-i,after=j<n||!!nextHeard,start=i===0?(j+1<n&&ok(j)&&ok(j+1)):true,
+      whole=E.slice(i,j).some(x=>E.every((y,k)=>y.ai!==x.ai||(k>=i&&k<j)));
+    if(len<=2&&after&&start&&!whole)for(let k=i;k<j;k++)G.add(k);
+    i=j}}
 function hupd2(t){
   if(ctx.ph==='res')return;
   const nps=partsOf(ctx.num).length,chain=ctx.k>=0&&ctx.k<nps-1&&chainOn(),n=ctx.E.length;
@@ -2818,7 +2830,7 @@ A.splay=()=>{
   if(!ay.m||!ay.t){wbw();return}
   const my=++aeTok,T=ay.t,from=T[0][0],to=T[T.length-1][1]+120;clearInterval(sPoll);aeDone=null;try{AE.pause()}catch(e){}
   const fin=nat=>{clearInterval(sPoll);if(my===aeTok){aeDone=null;try{AE.pause()}catch(e){}mark(-1);if(nat)splayDone()}};
-  const start=u=>{if(my!==aeTok)return;AE.src=u;aeDone=err=>{fin(!err);if(err)wbw()};
+  const start=u=>{if(my!==aeTok)return;AE._q=true;AE.src=u;aeDone=err=>{fin(!err);if(err)wbw()};
     const go2=()=>{if(my!==aeTok)return;try{AE.currentTime=from/1000}catch(e){}const pr=AE.play();if(pr&&pr.catch)pr.catch(()=>{if(my===aeTok){fin();wbw()}});
       sPoll=setInterval(()=>{if(my!==aeTok){clearInterval(sPoll);return}const ms=AE.currentTime*1000;let k=-1;for(let i=0;i<T.length;i++)if(ms>=T[i][0]-60)k=i;mark(k);if(ms>=to)fin(true)},40)};
     if(from>0&&AE.readyState<1)AE.addEventListener('loadedmetadata',go2,{once:true});else go2()};
@@ -3388,10 +3400,12 @@ function readPanel(){const on=trlOn();return `<h2>Reading help</h2>
   <div class="seg"><button data-a="trlset" data-v="off" class="${on?'':'on'}" aria-pressed="${!on}">Off</button><button data-a="trlset" data-v="on" class="${on?'on':''}" aria-pressed="${on}">On<small>for new readers</small></button></div>
   <p class="note" style="margin-top:8px">Shows how each word sounds, in the surahs, the hifz listening step and the story ayahs. Double letters are long sounds (aa, ee, oo) and ‘ is the letter ʿayn. It is only a guide, so listen to the recitation for the true sounds, and turn it off once your child can read the Arabic. The 🐢 Slow button next to the recitation plays it at three-quarter speed.</p>`}
 
-/* slow recitation: this device only; the reciter's pitch stays the same */
+/* slow recitation: this device only; the reciter's pitch stays the same.
+   Dec 21 (Saif): only the Quran recitation slows down. Every player marks what it loads in AE._q: Quran clips
+   (named by surah, ayah and word numbers) are true; stories, Hudhud, word cards and the rest are false. */
 const SLK='kalimah-slow';let slowMem=null;
 const slowOn=()=>{if(slowMem!==null)return slowMem;try{slowMem=localStorage.getItem(SLK)==='1'}catch(e){slowMem=false}return slowMem};
-function rateApply(){const r=slowOn()?.75:1;try{if('preservesPitch' in AE)AE.preservesPitch=true;else if('webkitPreservesPitch' in AE)AE.webkitPreservesPitch=true;AE.defaultPlaybackRate=r;AE.playbackRate=r}catch(e){}}
+function rateApply(){const r=slowOn()&&AE._q!==false?.75:1;try{if('preservesPitch' in AE)AE.preservesPitch=true;else if('webkitPreservesPitch' in AE)AE.webkitPreservesPitch=true;AE.defaultPlaybackRate=r;AE.playbackRate=r}catch(e){}}
 AE.addEventListener('loadedmetadata',rateApply);AE.addEventListener('play',rateApply);rateApply();
 const slowBtn=()=>`<button class="btn ghost sm slow${slowOn()?' on':''}" data-a="slow" aria-pressed="${slowOn()}">🐢 Slow</button>`;
 A.slow=()=>{slowMem=!slowOn();try{localStorage.setItem(SLK,slowMem?'1':'0')}catch(e){}rateApply();
@@ -3578,7 +3592,7 @@ A.bgplay=async()=>{const b=document.getElementById('bgp'),st=document.getElement
   if(bgOn&&bgKey===key){if(AE.paused){try{await AE.play()}catch(e){}}else AE.pause();bgUI();return}
   stopAudio();bgStop();if(st)st.textContent='Getting the recitation ready…';if(b)b.disabled=true;
   try{const r=await bgBuild(num,mode);if(view!=='bgl'||ctx.num!==num||(ctx.bm||'listen')!==mode){if(b)b.disabled=false;return}
-    bgCur=r.url;bgMarks=r.marks;bgKey=key;AE.src=r.url;bgOn=true;AE.loop=ctx.lp2!==false;rateApply();await AE.play();bgMeta(num)}
+    bgCur=r.url;bgMarks=r.marks;bgKey=key;AE._q=true;AE.src=r.url;bgOn=true;AE.loop=ctx.lp2!==false;rateApply();await AE.play();bgMeta(num)}
   catch(e){bgOn=false;if(st)st.textContent='Sorry, the recitation didn’t load. Check the internet connection and try again.'}
   if(b)b.disabled=false;bgUI()};
 try{window.KK12={abMet,trlOn,slowOn,ctx:()=>ctx,drawGame,STORIES,SN,R,bg:()=>({on:bgOn,marks:bgMarks,loop:AE.loop,src:AE.src,rate:AE.playbackRate,drate:AE.defaultPlaybackRate,dur:AE.duration,t:AE.currentTime,paused:AE.paused})}}catch(e){}
@@ -3935,8 +3949,9 @@ function qlListen(s){
   const push=v=>{if(n>=buf.length){const b=new Float32Array(buf.length*2);b.set(buf);buf=b}buf[n++]=v;fa+=v*v;if(++fn===FR){en.push(Math.sqrt(fa/FR));fa=0;fn=0}};
   /* speech is anything clearly louder than the room's background noise. The limits keep a quiet voice, or a long
      stretched madd, from being taken for background noise. */
-  const lit=littleNow();/* little voices are often quieter */
-  const thr=()=>{const k=en.slice(-300).sort((a,b)=>a-b),f=k[Math.floor(k.length*.1)]||0;return lit?Math.min(.010,Math.max(.002,f*2.5)):Math.min(.012,Math.max(.003,f*3))};
+  /* Dec 21: children's voices are often quiet, big learners' too. The higher line used for big learners took his younger
+     daughter's reciting for silence and cut ayahs apart (21 of 34 words heard instead of 28), so everyone gets the lower one. */
+  const thr=()=>{const k=en.slice(-300).sort((a,b)=>a-b),f=k[Math.floor(k.length*.1)]||0;return Math.min(.010,Math.max(.002,f*2.5))};
   const close=()=>{if(closed)return;closed=true;try{stream&&stream.getTracks().forEach(t=>t.stop())}catch(e){}try{src&&src.disconnect();proc&&proc.disconnect()}catch(e){}try{ac.close()}catch(e){}};
   const finish=()=>{clearInterval(tick);close();s.end(null)};
   function pass(a,b,fin,last,ov){busy=true;lastPass=Date.now();lastN=b;const au=buf.slice(a,b),sec=au.length/R16;

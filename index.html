@@ -448,6 +448,8 @@ main>.tiles div{background:var(--card)}
 .kc.on{background:var(--ok);border-color:var(--ok);color:#fff}
 .hchips{display:flex;flex-wrap:wrap;gap:6px}.hc{background:var(--okbg);border-radius:999px;padding:4px 12px;font-weight:800;font-size:14px}
 .qari{white-space:nowrap;font-weight:700;color:var(--tqink)}
+.qbtn{font:inherit;font-weight:700;background:none;border:0;border-bottom:2px dotted currentColor;border-radius:0;padding:6px 2px 4px;min-height:32px;cursor:pointer}.qbtn i{font-style:normal;font-size:.8em}
+.qpick{display:grid;gap:10px;margin-top:12px}
 .hchainrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 14px;margin:-4px 0 8px}
 .hchainrow .tog{margin:0;font-size:14.5px}
 .hchainrow .lnk{font-size:14px;margin:0}
@@ -1673,7 +1675,7 @@ A.rq=v=>{const p=v.split(':'),s=+p[0],a=+p[1],w=+p[2],pk=p[3]||(SN[s]!=null?'':'
 R.surah=()=>{
   const s=SU[ctx.s],LS=ctx.mode==='hunt'?null:LESSONS[s.num];ctx.mode=ctx.mode||'read';preload(packFor(code(s.num,1,1)));preload(mpk(s.num));
   app.innerHTML=`${top(s.n,s.ar,ctx.hb?'surhb':'surahs')}<main class="wrap">
-   <p class="sinfo">Surah ${s.num} · ${s.en} · ${s.a.length} ayahs · <span class="qari">🎙 Mishary Alafasy</span></p>
+   <p class="sinfo">Surah ${s.num} · ${s.en} · ${s.a.length} ayahs · ${qariBtn()}</p>
    ${LS?`<section class="lesson"><b>🎬 ${LS.t}</b><small class="note" style="margin:0">${LS.sub}</small><video id="lvid" src="${LS.v}" poster="${LS.p}" controls playsinline preload="metadata"></video><button class="btn" data-a="lquiz">What can we learn? Quiz</button></section><h2 style="margin-top:22px">Read and listen, word by word</h2>`:''}
    <div class="seg"><button data-a="mode" data-v="read" class="${ctx.mode==='read'?'on':''}">Tap and learn</button><button data-a="mode" data-v="hunt" class="${ctx.mode==='hunt'?'on':''}">Word hunt</button></div>
    ${ctx.mode==='hunt'?'<div class="hunt" id="hunt"></div>':`<div class="tools"><label class="tog"><input type="checkbox" id="all"${ctx.all?' checked':''}> Show every meaning</label><button class="btn alt sm" data-a="playall" id="pall">${IC.play} Play surah</button>${slowBtn()}<button class="btn ghost sm" data-a="bgl" data-v="${s.num}">🎧 Listen while playing</button></div>`}
@@ -1754,7 +1756,7 @@ R.parents=()=>{
    <form id="pzf" class="pzf"><label class="lab" for="pzn">New prize</label><input type="text" id="pzn" maxlength="40" placeholder="e.g. Extra 15 minutes at the park" required><div class="pzrow"><label class="lab" for="pzc">Stars</label><input type="text" id="pzc" inputmode="numeric" pattern="[0-9]*" maxlength="4" value="50"><label class="lab" for="pze">Picture</label><select id="pze">${['🎁','🍦','🛝','📚','🧸','🎨','🍕','🎈','⚽','🎬'].map(e=>`<option>${e}</option>`).join('')}</select></div><button class="btn alt" type="submit">Add prize</button></form>
    ${aboutPanel()}
    <h2>About hifz checking</h2><p class="note">When a child recites, the app listens with the device’s own speech recognition (in the Kalimah app, Safari or Chrome) or with Claude’s dictation on a computer, and lights up each word it hears. It is forgiving, but it can still miss words, especially with young voices or background noise. Any time, you can tap “A grown-up will listen instead” and give the stars yourself. Kalimah keeps nothing: the words it hears are only shown on the screen, and a “record yourself” clip is thrown away when it’s closed.</p>
-   <h2>Credits</h2><div class="credits"><p>Surah videos: made by your family.</p><p>Surah explanations: what the videos and their quizzes say about each ayah was checked against Tafsir al-Muyassar (King Fahd Glorious Qur’an Printing Complex, Madinah).</p><p>Hadith in the surah videos: Al-Ikhlas is equal to a third of the Quran (Sahih al-Bukhari 5013). Every night before sleeping, the Prophet ﷺ recited Al-Ikhlas, Al-Falaq and An-Nas (Sahih al-Bukhari 5017). Abu Lahab spoke against the Prophet ﷺ at as-Safa, and Surah Al-Masad came down (Sahih al-Bukhari 4971).</p><p>Other stories in the surah videos: the elephant that knelt (Al-Fil), Imam ash-Shafiʿi’s saying about Al-ʿAsr, why Al-Kawthar came down, and the offer in Al-Kafirun are from Tafsir Ibn Kathir. That the Prophet ﷺ was born in the Year of the Elephant is from the Seerah.</p><p>Prophet stories: told from the Quran, and each story plays the ayahs it is told from. Hadith in the stories: the first revelation in the cave of Hira (Sahih al-Bukhari 3); the names Hawwa (Sahih al-Bukhari 3330) and Sarah (Sahih al-Bukhari 3358); Hajar, Safa and Marwah, and Zamzam (Sahih al-Bukhari 3364); Dawud’s beautiful voice (Sahih al-Bukhari 5048) and his fasting (Sahih al-Bukhari 3420); building the mosque in Madinah (Sahih al-Bukhari 428).</p><p>Other details in the prophet stories: the great waves around Yunus’s ship and the ram sent in place of Ismail are from Tafsir al-Muyassar. The three darknesses around Yunus, Ayyub’s family and wealth before his test, the fruit Zakariyya found with Maryam, and Lut being Ibrahim’s nephew are from Tafsir Ibn Kathir. That Idris lived after Adam, and Al-Yasaʿ after Ilyas, is what many scholars say. That the Prophet ﷺ was born in Makkah and called Al-Amin is from the Seerah.</p><p>Quran text: the Uthmani text of the King Fahd Complex mushaf, via the open-source quran-json project (Tanzil and QuranEnc).</p><p>Quran text source: Tanzil Project, tanzil.net (Creative Commons Attribution 3.0).</p><p>Ayah recitation: Shaykh Mishary Rashid Alafasy, from everyayah.com’s verse-by-verse recordings (via QuranHub’s mirror), used under everyayah’s licence. The word highlighting follows timings made automatically for this app, so it can be a fraction early or late.</p><p>Single-word recitation: Quran.com’s word-by-word audio, made available for app use by the Noor Al-Imaan project.</p><p>Word meanings: simplified for children from Quran.com’s word-by-word English. The Urdu was written for this app. Please check anything you’re unsure of with a teacher.</p><p>Illustrations: Microsoft Fluent Emoji 3D (MIT licence). Story scenes drawn for this app; no prophet, angel or Maryam is ever shown. People in the word pictures are drawn without faces.</p><p>Recitation checking: the Quran listener, Tarteel’s open Quran-trained speech model (whisper-base-ar-quran, Apache 2.0 licence), run on the device with ONNX Runtime and Transformers.js, so recordings never leave the phone. Otherwise the device’s own speech recognition (Apple or Google), or Claude’s dictation.</p><p>Grammar: the order of the lessons is similar to the Madinah Arabic books (Book 1, by Dr V. Abdur Rahim) and, for doing words, Gateway to Arabic (by Dr Imran Hamza Alawiye). The lessons, examples and quizzes were written for this app and are not taken from those books.</p><p>Word counts: the Quranic Arabic Corpus (corpus.quran.com), Copyright (C) 2011 Kais Dukes, GNU General Public Licence.</p><p>Voices: Saif Sait and Ayesha Ashraf. Saif reads the prophet stories, the Quran Words and the grammar word cards (his own voice, made with ElevenLabs). Ayesha is Hudhud in the welcome, the tour and the grammar lessons. The letter names in Alif Ba are read by an ElevenLabs voice (The Arabic Coach). Quran recitation in the stories and the grammar lessons: Mishary Alafasy.</p><p>Fonts: Scheherazade New (SIL), Fredoka, Nunito and, for Urdu, Noto Naskh Arabic, under the SIL Open Font License.</p></div></main>`;
+   <h2>Credits</h2><div class="credits"><p>Surah videos: made by your family.</p><p>Surah explanations: what the videos and their quizzes say about each ayah was checked against Tafsir al-Muyassar (King Fahd Glorious Qur’an Printing Complex, Madinah).</p><p>Hadith in the surah videos: Al-Ikhlas is equal to a third of the Quran (Sahih al-Bukhari 5013). Every night before sleeping, the Prophet ﷺ recited Al-Ikhlas, Al-Falaq and An-Nas (Sahih al-Bukhari 5017). Abu Lahab spoke against the Prophet ﷺ at as-Safa, and Surah Al-Masad came down (Sahih al-Bukhari 4971).</p><p>Other stories in the surah videos: the elephant that knelt (Al-Fil), Imam ash-Shafiʿi’s saying about Al-ʿAsr, why Al-Kawthar came down, and the offer in Al-Kafirun are from Tafsir Ibn Kathir. That the Prophet ﷺ was born in the Year of the Elephant is from the Seerah.</p><p>Prophet stories: told from the Quran, and each story plays the ayahs it is told from. Hadith in the stories: the first revelation in the cave of Hira (Sahih al-Bukhari 3); the names Hawwa (Sahih al-Bukhari 3330) and Sarah (Sahih al-Bukhari 3358); Hajar, Safa and Marwah, and Zamzam (Sahih al-Bukhari 3364); Dawud’s beautiful voice (Sahih al-Bukhari 5048) and his fasting (Sahih al-Bukhari 3420); building the mosque in Madinah (Sahih al-Bukhari 428).</p><p>Other details in the prophet stories: the great waves around Yunus’s ship and the ram sent in place of Ismail are from Tafsir al-Muyassar. The three darknesses around Yunus, Ayyub’s family and wealth before his test, the fruit Zakariyya found with Maryam, and Lut being Ibrahim’s nephew are from Tafsir Ibn Kathir. That Idris lived after Adam, and Al-Yasaʿ after Ilyas, is what many scholars say. That the Prophet ﷺ was born in Makkah and called Al-Amin is from the Seerah.</p><p>Quran text: the Uthmani text of the King Fahd Complex mushaf, via the open-source quran-json project (Tanzil and QuranEnc).</p><p>Quran text source: Tanzil Project, tanzil.net (Creative Commons Attribution 3.0).</p><p>Ayah recitation: Shaykh Mishary Rashid Alafasy (via QuranHub’s mirror) and Shaykh Maher Al-Muaiqly (via the Maqra mirror), from everyayah.com’s verse-by-verse recordings, used under everyayah’s licence. The word highlighting follows timings made automatically for this app, so it can be a fraction early or late.</p><p>Single-word recitation: Quran.com’s word-by-word audio, made available for app use by the Noor Al-Imaan project.</p><p>Word meanings: simplified for children from Quran.com’s word-by-word English. The Urdu was written for this app. Please check anything you’re unsure of with a teacher.</p><p>Illustrations: Microsoft Fluent Emoji 3D (MIT licence). Story scenes drawn for this app; no prophet, angel or Maryam is ever shown. People in the word pictures are drawn without faces.</p><p>Recitation checking: the Quran listener, the Tilawi speech model by Muhammed Durakovic (CC BY 4.0), trained on Quran recitation from NVIDIA’s Arabic FastConformer model (CC BY 4.0), run on the device with ONNX Runtime (MIT licence), so recordings never leave the phone. Otherwise the device’s own speech recognition (Apple or Google), or Claude’s dictation.</p><p>Grammar: the order of the lessons is similar to the Madinah Arabic books (Book 1, by Dr V. Abdur Rahim) and, for doing words, Gateway to Arabic (by Dr Imran Hamza Alawiye). The lessons, examples and quizzes were written for this app and are not taken from those books.</p><p>Word counts: the Quranic Arabic Corpus (corpus.quran.com), Copyright (C) 2011 Kais Dukes, GNU General Public Licence.</p><p>Voices: Saif Sait and Ayesha Ashraf. Saif reads the prophet stories, the Quran Words and the grammar word cards (his own voice, made with ElevenLabs). Ayesha is Hudhud in the welcome, the tour and the grammar lessons. The letter names in Alif Ba are read by an ElevenLabs voice (The Arabic Coach). Quran recitation in the stories and the grammar lessons: Mishary Alafasy.</p><p>Fonts: Scheherazade New (SIL), Fredoka, Nunito and, for Urdu, Noto Naskh Arabic, under the SIL Open Font License.</p></div></main>`;
   document.getElementById('pzf').addEventListener('submit',e=>{e.preventDefault();const n=document.getElementById('pzn').value.trim().slice(0,40),c=Math.max(1,Math.min(9999,parseInt(document.getElementById('pzc').value,10)||0)),em=document.getElementById('pze').value;if(!n||!c)return;S.prizes=(S.prizes||[]).concat({id:'z'+Date.now().toString(36),name:n,cost:c,e:em});save();R.parents()});
 };
 
@@ -2034,7 +2036,7 @@ let TH=.6;const littleNow=()=>{const L=me();return !!(L&&L.lvl==='little')};
    ayahs not reached yet cost nothing; skipping a word in the middle costs a little, so stray matches far ahead are ignored.
    Two heard pieces may make one word, and the other way round. */
 const GE=.35,GT=.15,TH2=.8;
-function align(Er,Tr){const n=Er.length,m=Tr.length;if(!n||!m)return [];
+function align(Er,Tr,pr){const n=Er.length,m=Tr.length;if(!n||!m)return [];
   const E=Er.map(ANF),T=Tr.map(ANF),T2=Tr.map((t,j)=>j?ANF(Tr[j-1]+t):''),E2=Er.map((e,i)=>i?ANF(Er[i-1]+e):''),W=m+1,D=new Float32Array((n+1)*W),B=new Uint8Array((n+1)*W);
   for(let i=1;i<=n;i++){D[i*W]=D[(i-1)*W]-GE;B[i*W]=1}
   for(let j=1;j<=m;j++)B[j]=2;
@@ -2045,7 +2047,7 @@ function align(Er,Tr){const n=Er.length,m=Tr.length;if(!n||!m)return [];
     if(i>1){s=sim(E2[i-1],T[j-1]);if(s>=.95){const v=D[(i-2)*W+j-1]+2+.2*s;if(v>best){best=v;b=5}}}
     D[i*W+j]=best;B[i*W+j]=b;if(best>bv){bv=best;bi=i;bj=j}}
   const got=[];let i=bi,j=bj;
-  while(i>0&&j>0){const b=B[i*W+j];if(b===1)i--;else if(b===2)j--;else if(b===3){got.push(i-1);i--;j--}else if(b===4){got.push(i-1);i--;j-=2}else if(b===5){got.push(i-1,i-2);i-=2;j--}else break}
+  while(i>0&&j>0){const b=B[i*W+j];if(b===1)i--;else if(b===2)j--;else if(b===3){if(pr)pr.push([i-1,j-1]);got.push(i-1);i--;j--}else if(b===4){if(pr)pr.push([i-1,j-2,j-1]);got.push(i-1);i--;j-=2}else if(b===5){if(pr)pr.push([i-1,j-1],[i-2,j-1]);got.push(i-1,i-2);i-=2;j--}else break}
   return got}
 
 /* ---------- listening: the app's own speech recognition, the browser's, or Claude's dictation; otherwise a grown-up ---------- */
@@ -2162,16 +2164,24 @@ function hplay(num,list,onw,done){const sid=seqId,s=SU[SN[num]];let i=0;
     if(s.a[ai][wi][3])playFile(code(num,ai+1,wi+1),()=>setTimeout(nx,60));else setTimeout(nx,700)};
   nx()}
 /* ---------- full-ayah recitation by Mishary Alafasy, with word timings; word-by-word clips if a pack is missing ---------- */
-const mpk=n=>'m'+String(n).padStart(3,'0');
+/* Dec 22 (Saif): a choice of reciter, as in his Hifz app. Mishary Alafasy unless Maher Al-Muaiqly is chosen on this device.
+   Maher's packs (q…) carry their own word timings and are only downloaded when chosen. */
+const QKEY='kalimah-qari',QNM={mishary:'Mishary Alafasy',maher:'Maher Al-Muaiqly'};
+const qari=()=>{try{return localStorage.getItem(QKEY)==='maher'?'maher':'mishary'}catch(e){return 'mishary'}};
+const qariBtn=()=>`<button class="qari qbtn" data-a="qari" aria-label="Change the reciter">🎙 ${QNM[qari()]} <i aria-hidden="true">▾</i></button>`;
+const mpk=n=>(qari()==='maher'?'q':'m')+String(n).padStart(3,'0');
+const mT=(num,ai)=>ai<0?[]:((qari()==='maher'?(PD[mpk(num)]||{}).t:SU[SN[num]].t)||[])[ai]||[];
+A.qari=()=>{const q=qari();openSheet(`<h2>Choose the reciter</h2><p class="note">For whole ayahs in the surahs, My Hifz and Listen while playing. Single words stay the same.</p><div class="qpick">${Object.keys(QNM).map(k=>`<button class="btn ${k===q?'':'ghost'}" data-a="qariset" data-v="${k}" aria-pressed="${k===q}">${k===q?'✓ ':''}${QNM[k]}</button>`).join('')}</div>`)};
+A.qariset=v=>{try{localStorage.setItem(QKEY,v==='maher'?'maher':'mishary')}catch(e){}closeSheet();stopAudio();if(view==='bgl')bgStop();if(R[view]&&['hl','surah','bgl'].includes(view))R[view]();const n=view==='surah'?SU[ctx.s].num:ctx.num;if(n)preload(mpk(n))};
 let mPoll=0;
 function playM(num,ai,o,done){
-  const id=mpk(num),c=String(num).padStart(3,'0')+String(ai<0?0:ai+1).padStart(3,'0'),my=++aeTok,T=ai<0?[]:((SU[SN[num]].t||[])[ai]||[]),to=o.upto!=null&&T[o.upto]?T[o.upto][0]:null,t0=Date.now();let lastW=-2;
+  const id=mpk(num),c=String(num).padStart(3,'0')+String(ai<0?0:ai+1).padStart(3,'0'),my=++aeTok,t0=Date.now();let lastW=-2,T=mT(num,ai),to=null;
   clearInterval(mPoll);try{if(synth)synth.cancel()}catch(e){}aeDone=null;try{AE.pause()}catch(e){}
   const fin=err=>{clearInterval(mPoll);if(my===aeTok&&done)done(err,Date.now()-t0)};
   const tick=()=>{if(my!==aeTok){clearInterval(mPoll);return}const ms=AE.currentTime*1000;
     if(o.onw&&T.length){let w=-1;for(let i=0;i<T.length;i++)if(ms>=T[i][0]-60)w=i;if(w!==lastW){lastW=w;o.onw(ai,w)}}
     if(to!=null&&ms>=to){aeDone=null;try{AE.pause()}catch(e){}fin(false)}};
-  const start=u=>{if(my!==aeTok)return;AE._q=true;AE.src=u;aeDone=err=>fin(err);try{const p=AE.play();if(p&&p.catch)p.catch(()=>{if(my===aeTok&&aeDone){aeDone=null;fin(true)}})}catch(e){aeDone=null;fin(true);return}clearInterval(mPoll);mPoll=setInterval(tick,40)};
+  const start=u=>{if(my!==aeTok)return;T=mT(num,ai);to=o.upto!=null&&T[o.upto]?T[o.upto][0]:null;AE._q=true;AE.src=u;aeDone=err=>fin(err);try{const p=AE.play();if(p&&p.catch)p.catch(()=>{if(my===aeTok&&aeDone){aeDone=null;fin(true)}})}catch(e){aeDone=null;fin(true);return}clearInterval(mPoll);mPoll=setInterval(tick,40)};
   const u=urlSync(c,id);if(u){start(u);return}
   loadPack(id).then(()=>{const v=urlSync(c,id);v?start(v):fin(true)}).catch(()=>fin(true));
 }
@@ -2189,7 +2199,7 @@ A.playall=(v,b)=>{if(b.classList.contains('on')){stopAudio();return}stopAudio();
 R.hl=()=>{
   const num=ctx.num,s=SU[SN[num]],pt=partsOf(num)[ctx.k],r=ctx.round=ctx.round||0;preload(pk(num));preload(mpk(num));ctx.lp=0;
   app.innerHTML=`${top('Listen and repeat',s.ar,'hsback')}<main class="wrap">
-   <p class="sinfo">${s.n} · ${prange(pt)} · <span class="qari">🎙 Mishary Alafasy</span></p>
+   <p class="sinfo">${s.n} · ${prange(pt)} · ${qariBtn()}</p>
    <div class="dots hdots">${[0,1,2].map(i=>`<i class="${i<r?'done':i===r?'now':''}"></i>`).join('')}</div>
    <p class="hround">${HRT[Math.min(r,2)]}</p>
    <div class="mushaf" id="hmus">${pt.map(ai=>`<div class="ayah" dir="rtl" lang="ar">${s.a[ai].map((w,wi)=>`<button class="w${hideW(r,wi)?' hid':''}" data-a="hlw" data-v="${ai}:${wi}" id="w${ai}_${wi}"><span class="ar">${w[0]}</span>${hideW(r,wi)?'':trw(num,ai,wi)}</button>`).join('')}<span class="an">${toAr(ai+1)}</span></div>`).join('')}</div>
@@ -2269,6 +2279,7 @@ function hchainNote(){const el=document.getElementById('hsi');if(!el)return;cons
 /* keep-going mode: when the child reaches the end of a part, move straight on to the next part without stopping the microphone */
 function hadvance(){
   ctx.advT=0;if(view!=='hr'||ctx.ph!=='on')return;
+  if(ctx.kind==='q'&&QL.wait&&QL.wait()&&(ctx.advN=(ctx.advN||0)+1)<=8){ctx.advT=setTimeout(hadvance,700);return}ctx.advN=0;
   const num=ctx.num,k=ctx.k,ps=partsOf(num),s=SU[SN[num]],n=ctx.E.length,L=me(),little=L&&L.lvl==='little';
   let m=0,hh=0;ctx.E.forEach((_,i)=>{if(ctx.hint.has(i))hh++;else if(ctx.got.has(i))m++});
   const sc=(m+.5*hh)/n,TT=little?[.8,.65,.4]:[.9,.75,.5],st=sc>=TT[0]?3:sc>=TT[1]?2:sc>=TT[2]?1:0;
@@ -2307,7 +2318,7 @@ function hupd(t,alts){ctx.txt=t;ctx.alts=alts||null;if(ctx.upT)return;const run=
 function hnextWords(){const ps=partsOf(ctx.num),q=ps[ctx.k+1];if(!q)return [];const s=SU[SN[ctx.num]],o=[];q.some(ai=>s.a[ai].some(w=>{o.push(AN0(w[0]));return o.length>=6}));return o}
 /* phones often miss little words (و، في، من، لا…). One missed between two words it heard is counted as said.
    Longer words are never filled in, so a skipped word still shows. The Quran listener hears little words itself, so it doesn't need this. */
-function hfill(nextHeard){hfill0(nextHeard);hgap(nextHeard)}
+function hfill(nextHeard){hfill0(nextHeard);hgap(nextHeard)}  /* Dec 22: only for the phone's own listener. The Quran listener decides for itself (qJudge in v18). */
 function hfill0(nextHeard){const lit=littleNow();if(ctx.kind==='q'&&!lit)return;const E=ctx.E,n=E.length,G=ctx.got,H=ctx.hint,ok=i=>G.has(i)||H.has(i),mx=lit?5:3;
   for(let i=1;i<n;i++){if(ok(i)||E[i].r.length>mx)continue;if(ok(i-1)&&(i+1<n?G.has(i+1):nextHeard))G.add(i)}}
 /* Dec 21 (Saif): his daughter recited every word and still got 1 star, because no listener catches every word of a child's
@@ -2325,11 +2336,12 @@ function hupd2(t){
   if(ctx.ph==='res')return;
   const nps=partsOf(ctx.num).length,chain=ctx.k>=0&&ctx.k<nps-1&&chainOn(),n=ctx.E.length;
   const pre=ctx.Eprev||[],off=pre.length,nxt=chain?hnextWords():[],Ec=pre.concat(ctx.E.map(x=>x.r),nxt);
-  let heard=false;
-  [t].concat(ctx.alts||[]).forEach(tt=>{const T=tokAr(tt);if(!T.length)return;heard=true;
+  const q=ctx.kind==='q'&&QL.sync&&QL.sync();   /* Dec 22: the Quran listener says itself which words were said */
+  let heard=q;
+  if(!q)[t].concat(ctx.alts||[]).forEach(tt=>{const T=tokAr(tt);if(!T.length)return;heard=true;
     align(Ec,T).forEach(i=>{if(i<off)return;if(i<off+n)ctx.got.add(i-off);else ctx.nx.add(i-off-n)})});
   if(!heard)return;
-  hfill(ctx.nx.size>0);hpaint(false);
+  if(!q)hfill(ctx.nx.size>0);hpaint(false);
   const done=ctx.E.every((_,i)=>ctx.got.has(i)||ctx.hint.has(i));
   if(ctx.ph==='on'&&chain){if(!ctx.advT&&(done||ctx.got.has(n-1)||ctx.nx.size>=2))ctx.advT=setTimeout(hadvance,ctx.nx.size>=2?250:done?600:1200);return}
   if(ctx.ph==='on'&&!ctx.autoT&&done)ctx.autoT=setTimeout(()=>{if(view==='hr'&&ctx.ph==='on'){ctx.ph='fin';hctl();hearStop()}},900);
@@ -3546,7 +3558,7 @@ function wavOf(i16,sr){const n=i16.length,b=new ArrayBuffer(44+n*2),d=new DataVi
   w(0,'RIFF');d.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,sr,true);d.setUint32(28,sr*2,true);d.setUint16(32,2,true);d.setUint16(34,16,true);w(36,'data');d.setUint32(40,n*2,true);
   new Int16Array(b,44,n).set(i16);return new Blob([b],{type:'audio/wav'})}
 async function bgBuild(num,mode){
-  const key=num+mode;if(BGC[key])return BGC[key];
+  const key=num+mode+qari();if(BGC[key])return BGC[key];
   const d=await loadPack(mpk(num)),s=SU[SN[num]],SR=22050,n3=String(num).padStart(3,'0');
   const OC=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(!OC)throw new Error('no audio');const oc=new OC(1,SR,SR);
   const dec=ab=>new Promise((res,rej)=>{try{const p=oc.decodeAudioData(ab,res,rej);if(p&&p.then)p.then(res,rej)}catch(e){rej(e)}});
@@ -3561,7 +3573,7 @@ async function bgBuild(num,mode){
   for(const k in BGC){try{URL.revokeObjectURL(BGC[k].url)}catch(e){}delete BGC[k]}
   return BGC[key]={url:URL.createObjectURL(wavOf(out.subarray(0,pos),SR)),marks}}
 function bgMeta(num){try{if(!('mediaSession' in navigator)||!window.MediaMetadata)return;const s=SU[SN[num]];
-  navigator.mediaSession.metadata=new MediaMetadata({title:s.n+' · '+s.ar,artist:'Mishary Alafasy',album:'Kalimah Kids',artwork:[{src:'icons/icon-512.png',sizes:'512x512',type:'image/png'}]});
+  navigator.mediaSession.metadata=new MediaMetadata({title:s.n+' · '+s.ar,artist:QNM[qari()],album:'Kalimah Kids',artwork:[{src:'icons/icon-512.png',sizes:'512x512',type:'image/png'}]});
   navigator.mediaSession.setActionHandler('play',()=>{AE.play();bgUI()});navigator.mediaSession.setActionHandler('pause',()=>{AE.pause();bgUI()});
   try{navigator.mediaSession.setActionHandler('stop',()=>{AE.pause();bgUI()})}catch(e){}}catch(e){}}
 function bgUI(){if(view!=='bgl')return;const b=document.getElementById('bgp'),st=document.getElementById('bgst'),s=SU[SN[ctx.num]];if(!b||!st)return;
@@ -3573,7 +3585,7 @@ function bgUI(){if(view!=='bgl')return;const b=document.getElementById('bgp'),st
 ['timeupdate','play','pause','ended'].forEach(e=>AE.addEventListener(e,()=>{if(bgOn)bgUI()}));
 R.bgl=()=>{const num=ctx.num||114,s=SU[SN[num]],m=ctx.bm||'listen',lp=ctx.lp2!==false;
   app.innerHTML=`${top('Listen while playing','اِسْتَمِعْ','bglback')}<main class="wrap bgl">
-   <div class="bgcard"><span class="em" style="--s:58px">🎧</span><b>${s.n}</b><span class="ar" lang="ar">${s.ar}</span><small>🎙 Mishary Alafasy</small></div>
+   <div class="bgcard"><span class="em" style="--s:58px">🎧</span><b>${s.n}</b><span class="ar" lang="ar">${s.ar}</span><small>${qariBtn()}</small></div>
    <label class="lab" for="bgs">Surah</label><select id="bgs" class="bgsel">${SU.map(x=>`<option value="${x.num}"${x.num===num?' selected':''}>${x.num}. ${x.n}</option>`).join('')}</select>
    <div class="seg"><button data-a="bgm" data-v="listen" class="${m==='listen'?'on':''}">Just listen</button><button data-a="bgm" data-v="rep" class="${m==='rep'?'on':''}">Listen and repeat<small>a pause after each ayah</small></button></div>
    <div class="seg"><button data-a="bglp" data-v="1" class="${lp?'on':''}">Keep repeating</button><button data-a="bglp" data-v="0" class="${lp?'':'on'}">Play once</button></div>
@@ -3896,7 +3908,7 @@ try{SECS.gl='grammar'}catch(e){}
 }
 
 /* ---------- the Quran listener ----------
-   A speech model trained on Quran recitation (Tarteel's open Whisper model, quantised) that runs on the phone itself:
+   A speech model trained on Quran recitation (Tilawi, the one in Saif's Hifz revision app) that runs on the phone itself:
    the recording never leaves the device. It downloads once (~100 MB) when a grown-up turns it on, then works offline.
    It listens with the microphone, cuts the recording at the pauses between ayahs and turns each piece into text.
    If it can't run here (inside Claude, old phones), the phone's own speech recognition is used as before. */
@@ -3921,7 +3933,7 @@ QL.load=()=>{if(QL.st==='loading'||QL.st==='ready'||!QL.can())return;QL.st='load
 async function qlRef(){const u='ql/ref.json';let c=null,r=null;try{c=await caches.open('ql-ref')}catch(e){}
   try{r=await fetch(u,{cache:'no-cache'});if(r.ok&&c)await c.put(u,r.clone())}catch(e){r=null}
   try{if((!r||!r.ok)&&c)r=await c.match(u);if(r&&r.ok)QL.ref=await r.json()}catch(e){}}
-QL.asr=(a,maxTok,cands)=>new Promise(res=>{if(QL.st!=='ready'||!QL.w){res({text:''});return}const id=++QL.id;QL.cb[id]=res;QL.w.postMessage({t:'asr',id,audio:a,maxTok,cands:cands?cands.map(c=>c.w):null},[a.buffer])});
+QL.asr=(a,o)=>new Promise(res=>{if(QL.st!=='ready'||!QL.w){res({text:''});return}const id=++QL.id;QL.cb[id]=res;QL.w.postMessage(Object.assign({t:'asr',id,audio:a},o||{}),[a.buffer])});
 /* turned on before on this phone: get it ready in the background whenever the hifz pages open */
 // Dec 9: Saif asked for the Quran listener to be on automatically. It now starts (one download, then kept on the
 // phone) whenever My Hifz is opened, unless a grown-up chose "use the phone's listener" (stored as '0').
@@ -3944,7 +3956,7 @@ function qlListen(s){
   const AC=window.AudioContext||window.webkitAudioContext,R16=16000,FR=1600;  // energy is measured every 0.1 s
   let ac;try{ac=new AC()}catch(e){HEAR.blocked.q=1;setTimeout(()=>s.end('audio-capture'),0);return}
   try{ac.resume()}catch(e){}
-  let buf=new Float32Array(R16*90),n=0,acc=0,cnt=0,pos=0,step=3,fa=0,fn=0,seg=0,lastN=0,lastPass=0,busy=false,stopped=false,closed=false,tick=0,committed='',hyp='',stream=null,proc=null,src=null;
+  let buf=new Float32Array(R16*90),n=0,acc=0,cnt=0,pos=0,step=3,fa=0,fn=0,seg=0,lastN=0,lastPass=0,busy=false,stopped=false,stopT=0,drained=false,closed=false,tick=0,committed='',hyp='',stream=null,proc=null,src=null;
   const en=[];
   const push=v=>{if(n>=buf.length){const b=new Float32Array(buf.length*2);b.set(buf);buf=b}buf[n++]=v;fa+=v*v;if(++fn===FR){en.push(Math.sqrt(fa/FR));fa=0;fn=0}};
   /* speech is anything clearly louder than the room's background noise. The limits keep a quiet voice, or a long
@@ -3954,15 +3966,18 @@ function qlListen(s){
   const thr=()=>{const k=en.slice(-300).sort((a,b)=>a-b),f=k[Math.floor(k.length*.1)]||0;return Math.min(.010,Math.max(.002,f*2.5))};
   const close=()=>{if(closed)return;closed=true;try{stream&&stream.getTracks().forEach(t=>t.stop())}catch(e){}try{src&&src.disconnect();proc&&proc.disconnect()}catch(e){}try{ac.close()}catch(e){}};
   const finish=()=>{clearInterval(tick);close();s.end(null)};
-  function pass(a,b,fin,last,ov){busy=true;lastPass=Date.now();lastN=b;const au=buf.slice(a,b),sec=au.length/R16;
-    const cm=fin&&QL.cand?QL.cand():null;
-    QL.asr(au,Math.min(440,Math.ceil(sec*14)+16),cm).then(r=>{busy=false;if(r.ms)QL.ms=r.ms;if(s.dead){finish();return}
-      const t=(r.text||'').trim();QL.log.push([+(a/R16).toFixed(1),+(b/R16).toFixed(1),fin?1:0,t,r.ms|0,r.sc?r.sc.map(x=>x&&x.m):null,r.part||null,cm?cm.map(c=>c.at[0]&&c.at[0][1]):null]);
-      if(fin&&cm&&r.sc&&QL.onScore)try{QL.onScore(r.sc,cm)}catch(e){}if(QL.log.length>60)QL.log.shift();
+  function pass(a,b,fin,ov){busy=true;lastPass=Date.now();lastN=b;const au=buf.slice(a,b);
+    QL.asr(au,QL.words&&QL.words()||{}).then(r=>{busy=false;if(r.ms)QL.ms=r.ms;if(s.dead){finish();return}
+      const t=(r.text||'').trim();QL.log.push([+(a/R16).toFixed(1),+(b/R16).toFixed(1),fin?1:0,t,r.ms|0]);if(QL.log.length>60)QL.log.shift();
+      try{if(fin)QL.main(r,a/R16,en,thr());else QL.live(r,a/R16,b/R16)}catch(e){QL.err2=String(e)}
       if(fin){if(t)committed+=' '+t;hyp='';seg=Math.max(seg,b-(ov||0))}else hyp=t;
       s.c=committed;s.cur=hyp;s.act=Date.now();if(t||fin)s.push();
-      if(fin&&QL.afterFin)try{QL.afterFin()}catch(e){}
-      if(last)finish();else if(stopped)loop()})}
+      if(stopped)loop()})}
+  /* listen again to a moment where words were being said but couldn't be made out */
+  function again(){let L=null;try{L=QL.next&&QL.next(en,thr(),stopped)}catch(e){}if(!L)return false;busy=true;
+    QL.asr(buf.slice(Math.round(L.a*R16),Math.min(n,Math.round(L.b*R16))),{words:L.words,at:0,look:1}).then(r=>{busy=false;if(s.dead){finish();return}
+      QL.log.push([+L.a.toFixed(1),+L.b.toFixed(1),2,(r.text||'').trim(),r.ms|0]);if(QL.log.length>60)QL.log.shift();
+      try{QL.look(r,L)}catch(e){QL.err2=String(e)}s.act=Date.now();s.push();if(stopped)loop()});return true}
   /* Each stretch between pauses (usually one ayah) is checked on its own: the model hears short pieces best.
      Pauses are found anywhere in what has been recorded, not just at the end, so a slow phone never misses one. */
   function loop(){
@@ -3970,15 +3985,16 @@ function qlListen(s){
     const nf=en.length,th=thr(),sf=Math.floor(seg/FR);let sp=0,last=-1,run=0,cut=-1;
     for(let i=sf;i<nf;i++){if(en[i]>th){if(run>=5&&sp>=8&&cut<0)cut=i-(run>>1);sp++;last=i;run=0}else run++}
     const segSec=(n-seg)/R16;
-    if(stopped){if(sp>=3&&n-seg>R16*.4)pass(seg,n,true,true);else finish();return}
-    if(sp<3){if(segSec>3){const ns=Math.max(seg,n-(R16>>1));if(ns-seg>R16)QL.log.push(['skip',+(seg/R16).toFixed(1),+(ns/R16).toFixed(1),+th.toFixed(4)]);seg=ns}return}  // nothing said yet: keep the piece short
+    if(stopped){if(!drained&&sp>=3&&n-seg>R16*.4){drained=true;pass(seg,n,true)}else if(Date.now()-stopT<9000&&again()){}else{try{QL.settle&&QL.settle(en,thr());s.push()}catch(e){}finish()}return}
+    if(sp<3){if(committed&&segSec>.6&&again())return;if(segSec>3){const ns=Math.max(seg,n-(R16>>1));if(ns-seg>R16)QL.log.push(['skip',+(seg/R16).toFixed(1),+(ns/R16).toFixed(1),+th.toFixed(4)]);seg=ns}return}  // nothing said yet: keep the piece short
     if(cut>0){pass(seg,cut*FR,true);return}                                   // a pause between two stretches of reciting
     if(run>=6&&sp>=8){pass(seg,Math.min(n,(last+3)*FR),true);return}          // a pause at the end
-    if(segSec>=12){let bi=nf-3,bv=1e9;for(let i=Math.max(sf+40,nf-50);i<nf-3;i++){const v=en[i]+en[i+1]+en[i+2];if(v<bv){bv=v;bi=i+1}}pass(seg,bi*FR,true,false,R16*.5);return}  // no pause for 12 s: cut at the quietest moment, overlapping a little so no word is split
+    if(segSec>=12){let bi=nf-3,bv=1e9;for(let i=Math.max(sf+40,nf-50);i<nf-3;i++){const v=en[i]+en[i+1]+en[i+2];if(v<bv){bv=v;bi=i+1}}pass(seg,bi*FR,true,R16*.5);return}  // no pause for 12 s: cut at the quietest moment, overlapping a little so no word is split
     if(sp>=20&&Date.now()-lastPass>=Math.max(2500,QL.ms*1.6)&&n-lastN>=R16)pass(seg,n,false);  // a live guess during a long stretch
     if(n>R16*900)s.stop();                                                    // 15 minutes is plenty
   }
-  s.stop=()=>{if(stopped)return;stopped=true;close();if(!tick){finish();return}if(!busy)loop()};
+  try{QL.begin&&QL.begin()}catch(e){}
+  s.stop=()=>{if(stopped)return;stopped=true;stopT=Date.now();close();if(!tick){finish();return}if(!busy)loop()};
   /* no echo cancelling or noise removal: they are made for phone calls and can wipe out the long, sung sounds of recitation */
   navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:false,noiseSuppression:false,autoGainControl:true}}).then(st=>{
     stream=st;if(stopped||!s.want){close();s.end(null);return}
@@ -4356,56 +4372,86 @@ A.grammar=v=>{if(v==='home')gAt=-1;go('grammar')};
 try{SECS.grammar='grammar';SECS.gl='grammar'}catch(e){}
 try{window.KK17={GORD,gAt:()=>gAt}}catch(e){}
 
-/* ---------- v18: the Quran listener also checks the words the child should be saying ----------
-   Saif (4 Dec): his older daughter's recitation lost some words, and his younger daughter's words weren't caught because of
-   her pronunciation. Besides writing down what it hears, the listener now gives the model the words the child is up to
-   (spelled the way the model writes them, ql/ref.json) and asks how well the recording fits each one. A word said a little
-   wrongly still fits far better than one that wasn't said, so it counts; words after the child stopped, or a skipped
-   stretch, don't. Little learners get a gentler line. */
-/* the first of the scored words (up to the third) where the recording clearly fits: where the child really is */
-const qAnchorAt=r=>{if(!r||!r.m)return -1;const m=r.m,e=r.e,n=m.length;
-  for(let j=0;j<Math.min(3,n);j++)if(e[j]<-3&&((j===0&&m[0]>-1.5)||(m[j]>-1.5&&(j+1>=n||m[j+1]>-2))||(j+1<n&&m[j]>-3.5&&m[j+1]>-0.8)))return j;return -1};
-function fcredit(r,lit){
-  const m=r.m,e=r.e,n=m.length,T=lit?-3.2:-3,B=-3,out=[],s=qAnchorAt(r);   // gentle for everyone: this checks memory, not tajweed
-  if(s<0)return out;
-  for(let j=s;j<n;j++){
-    if(j>s&&e[j]>-3)break;                                    // the model expects the reciting to stop here
-    if(m[j]<B&&j+2<n&&m[j+1]<B&&m[j+2]<B)break;               // three poor fits in a row: lost the place, or skipped on
-    if(m[j]>=T)out.push(j)}
-  return out}
-/* where the child might be: just after the last word counted; the start of the next ayahs (a skipped word or ayah,
-   or a stumble the listener couldn't follow); the start of this ayah again (children often start an ayah again);
-   and the first word not counted yet */
-function qStarts(E,ok){const n=E.length;let last=-1,first=0;for(let i=0;i<n;i++)if(ok(i))last=i;while(first<n&&ok(first))first++;
-  const st=[],add=i=>{if(i>=0&&i<n&&!st.includes(i))st.push(i)},nextA=i=>{let j=i;while(j<n&&E[j].ai===E[i].ai)j++;return j},
-    aStart=i=>{let j=i;while(j>0&&E[j-1].ai===E[i].ai)j--;return j};
-  const p=last+1;add(p);if(p<n){const a=nextA(p);add(a);if(a<n){const b=nextA(a);add(b);if(b<n)add(nextA(b))}add(aStart(p))}add(first);
-  return st}
+/* ---------- v18: which words were said ----------
+   Dec 22: Saif found the listener in his Hifz revision app much better, so My Hifz now uses the same one (Tilawi). For each
+   piece of the recording it says which of the expected words were clearly heard, and when. That is most of the answer.
+   Children often say a word so fast or softly that no listener can make it out, though, and a child who said everything
+   shouldn't be marked down for it. So, for the words still missing:
+   1. what was heard is matched loosely with the missing words around that moment;
+   2. the unclear moments are listened to again on their own;
+   3. a word still not made out counts as said only if there was enough time for it between the words before and after,
+      letters were being said there, and nothing else was clearly heard in its place.
+   A word left out has no time or sound of its own, so it stays red. */
+function qJudge(o){  // o: R expected words as the model spells them, X the same in plain letters, at0 where the child starts, n the end
+  const {R,X,at0,n}=o,w={},vt=[],all=[],looked=[];let at=at0,T={},en=[],th=.01,looks=0,why=[];
+  const put=(i,t0,t1,how)=>{
+    /* a word placed by loose matching must have its own moment, not one taken by a word that was clearly heard */
+    if(how!=='f'&&!w[i])for(const q in w)if(w[q].how==='f'&&w[q].occ.some(z=>Math.min(z[1],t1)-Math.max(z[0],t0)>=-.05))return;
+    const x=w[i]||(w[i]={how,occ:[]});if(how==='f')x.how='f';if(!x.occ.some(z=>Math.abs(z[0]-t0)<.6))x.occ.push([t0,t1])};
+  const inOrder=(k,t0,t1)=>{for(const q in w)if((+q<k&&w[q].occ.every(z=>z[0]>=t1))||(+q>k&&w[q].occ.every(z=>z[1]<=t0)))return false;return true};
+  const loose=(H,lo,hi,how)=>{   // try each starting word: the piece may begin in the middle of the stretch
+    let best=null;const Tr=H.map(x=>AN0(x.w));if(!Tr.length)return;
+    for(let k=lo;k<=hi;k++){const pr=[];align(X.slice(k,hi+1),Tr,pr);if(pr.length&&(!best||pr.length>best.pr.length))best={k,pr}}
+    if(best)for(const [p,j,j2] of best.pr){const k=p+best.k,a=H[j].t0,b=H[j2==null?j:j2].t1;if(inOrder(k,a,b))put(k,a,b,how)}};
+  const near=(a,b)=>{let lo=at0,hi=n-1;for(let k=at0;k<n;k++)if(w[k]&&w[k].how==='f'){if(w[k].occ.every(z=>z[1]<a))lo=k+1;else if(w[k].occ.every(z=>z[0]>b)){hi=k-1;break}}return [lo,Math.min(hi,lo+24)]};
+  const mass=(a,b)=>{let m=0;for(const [t,v] of vt)if(t>a-.05&&t<b-.01)m+=v;return m};
+  const sound=(a,b)=>{let c=0,q=0;for(let i=Math.round(a*10);i<Math.round(b*10)&&i<en.length;i++){if(en[i]>th*.6){c+=1+(q<5?q:0);q=0}else q++}return c/10};  // a pause under half a second belongs to the words around it
+  const runs=()=>{const out=[];for(let i=at0;i<n;){if(w[i]){i++;continue}let j=i;while(j<n&&!w[j])j++;out.push([i,j-1]);i=j}return out};
+  /* the shortest stretch of time from the word before to the word after */
+  const span=(i,j)=>{const A=i>at0?w[i-1].occ.map(z=>z[1]+.1):[0],B=j<n-1?w[j+1].occ.map(z=>z[0]):[en.length/10];let b=null;for(const x of A)for(const y of B)if(y>=x-.1&&(!b||y-x<b[1]-b[0]))b=[x,Math.max(x,y)];return b||[0,0]};
+  const len=i=>Math.max(2,X[i].length);
+  const J={w,get T(){return T},get why(){return why},get at(){return at},get looks(){return looks},
+    energy(e,l){en=e;th=l},
+    main(r,s){for(const i in r.W)put(+i,s+r.W[i][0],s+r.W[i][1],'f');if(r.end>at)at=r.end;
+      const H=(r.H||[]).map(x=>({w:x.w,t0:s+x.t0,t1:s+x.t1,c:x.c}));H.forEach(x=>all.push(x));if(r.v)for(let t=0;t<r.v.length;t++)vt.push([s+t*.08,r.v[t]]);
+      if(H.length){const [lo,hi]=near(H[0].t0,H[H.length-1].t1);if(lo<=hi)loose(H,lo,hi,'t')}J.settle()},
+    /* a guess while the child is still reciting: only words clearly heard, and not the one being said right now */
+    live(r,s,e){for(const i in r.W)if(s+r.W[i][1]<e-.35)put(+i,s+r.W[i][0],s+r.W[i][1],'f')},
+    /* the next unclear moment worth listening to again */
+    next(stopped){if(looks>=10)return null;const end=en.length/10;
+      for(const [i,j] of runs()){const last=j===n-1;if(last&&!stopped)continue;if(i===at0&&last)continue;const [a,b]=span(i,j);if(sound(a,b)<.4||(i>at0&&!last&&mass(a,b)<.7))continue;
+        const A=Math.max(0,a-1.2),B=Math.min(end,b+1.2);for(let s=A;s<B-1;s+=3){if(looked.some(z=>Math.abs(z-s)<1))continue;const lo=Math.max(at0,i-2),hi=Math.min(n-1,j+2,lo+30);return {a:s,b:Math.min(B,s+4),lo,hi,words:R.slice(lo,hi+1)}}}
+      return null},
+    look(r,L){looks++;looked.push(L.a);for(const q in r.W){const k=L.lo+ +q,a=L.a+r.W[q][0],b=L.a+r.W[q][1];if(inOrder(k,a,b))put(k,a,b,'l')}
+      const H=(r.H||[]).map(x=>({w:x.w,t0:L.a+x.t0,t1:L.a+x.t1}));let lo=L.lo,hi=L.hi;for(let k=L.lo;k<=L.hi;k++)if(w[k]){if(w[k].occ.every(z=>z[1]<L.a))lo=k+1;else if(w[k].occ.every(z=>z[0]>L.b)){hi=k-1;break}}
+      if(lo<=hi)loose(H,lo,hi,'l');J.settle()},
+    /* words not made out: was there time for them, and was something being said? */
+    settle(stopped){T={};why=[];const ps=[];let hn=0,far=at0-1;for(let i=at0;i<n;i++)if(w[i]){hn++;far=i;if(i+1<n&&w[i+1]){const d=w[i+1].occ[0][0]-w[i].occ[0][0];if(d>0)ps.push(d/len(i))}}
+      ps.sort((x,y)=>x-y);const pace=ps.length>=3?ps[ps.length>>1]:.16;
+      for(const [i,j] of runs()){const k=j-i+1,first=i===at0,last=j===n-1;if(first||(last&&!stopped))continue;
+        /* the edges of a word placed loosely are rough, so for a short gap measure from the far side of it too */
+        let bs=null;for(const [p,q] of k<=3?[[i,j],[i-1,j],[i,j+1],[i-1,j+1]]:[[i,j]]){
+          if((p<i&&!(p>at0&&w[p]&&w[p].how!=='f'&&w[p-1]))||(q>j&&!(q<n-1&&w[q]&&w[q].how!=='f'&&w[q+1])))continue;
+          const [a,b]=span(p,q);let L=0;for(let z=p;z<=q;z++)L+=len(z);const s=sound(a,b),need=L*pace,r=s/Math.max(.1,need-.3);if(b>a&&(!bs||r>bs.r))bs={r,a,b,s,need}}
+        if(!bs)continue;const m=mass(bs.a,bs.b),
+          other=all.filter(x=>x.t0>=bs.a+.05&&x.t1<=bs.b-.05&&x.w.length>=2&&x.c>-.3&&!X.slice(i,j+1).some(e=>sim(ANF(e),ANF(AN0(x.w)))>=.5)).length;
+        const ok=m>=.7*Math.min(3,k)&&other*2<=k&&(k<=3?bs.r>=.75:bs.r>=.85&&hn>=.4*((last?n:far+1)-at0))&&(!last||(k>3&&bs.r<=1.6));
+        why.push({i,j,a:+bs.a.toFixed(1),b:+bs.b.toFixed(1),r:+bs.r.toFixed(2),m:+m.toFixed(1),other,ok});
+        if(ok)for(let z=i;z<=j;z++)T[z]=1}
+      return T}};
+  return J}
 /* ---------- app hooks ---------- */
-QL.cand=()=>{try{
-  if(view!=='hr'||ctx.kind!=='q'||!ctx.E||!QL.ref||ctx.ph==='res')return null;
-  const R=QL.ref[ctx.num];if(!R)return null;
-  /* a piece starts where the last finished piece ended, so go by the words counted up to then, not by guesses made
-     while this piece was still being recited (they can run ahead of its start) */
-  const E=ctx.E,n=E.length,gc=ctx.gotCk===ctx.k&&ctx.gotC||new Set(),ok=i=>gc.has(i)||ctx.hint.has(i),okL=i=>ctx.got.has(i)||ctx.hint.has(i);
-  const nps=partsOf(ctx.num).length,chain=ctx.k>=0&&ctx.k<nps-1&&chainOn(),nxt=[];
-  if(chain){const s=SU[SN[ctx.num]];partsOf(ctx.num)[ctx.k+1].some(ai=>s.a[ai].some((w,wi)=>{nxt.push([ai,wi]);return nxt.length>=6}))}
-  const mk=(st,len)=>{const at=[],w=[];
-    for(let i=st;i<n&&w.length<len;i++){const x=E[i],t=R[x.ai]&&R[x.ai][x.wi];if(!t)break;at.push(['e',i]);w.push(t)}
-    for(let j=0;j<nxt.length&&w.length<len+4;j++){const t=R[nxt[j][0]]&&R[nxt[j][0]][nxt[j][1]];if(!t)break;at.push(['n',j]);w.push(t)}
-    return w.length?{w,at,num:ctx.num,k:ctx.k}:null};
-  const st=qStarts(E,ok);qStarts(E,okL).slice(0,1).forEach(x=>{if(!st.includes(x))st.push(x)});if(!st.length&&chain)st.push(n);
-  const c=st.map(x=>mk(x,20)).filter(Boolean);return c.length?c:null}catch(e){return null}};
-QL.afterFin=()=>{if(view!=='hr'||!ctx.E)return;if(ctx.upT){clearTimeout(ctx.upT);ctx.upT=0;hupd2(ctx.txt)}ctx.gotC=new Set(ctx.got);ctx.gotCk=ctx.k};
-QL.onScore=(sc,cm)=>{
-  if(view!=='hr'||ctx.ph==='res'||!ctx.E)return;const lit=littleNow();let add=0,best=null,bn=0;
-  /* of the places that fit, keep the one that counts the most words (the first, if equal) */
-  sc.forEach((r,k)=>{const c=cm[k];if(!r||!c||c.num!==ctx.num||c.k!==ctx.k)return;const cr=fcredit(r,lit);if(cr.length>bn){bn=cr.length;best=[c,cr]}});
-  if(best)best[1].forEach(j=>{const t=best[0].at[j];if(!t)return;
-    if(t[0]==='e'){if(!ctx.got.has(t[1])&&!ctx.hint.has(t[1])){ctx.got.add(t[1]);add++}}else ctx.nx.add(t[1])});
-  QL.fc=(QL.fc||0)+add;
-  if(add){hfill(ctx.nx.size>0);hpaint(false)}};
-try{window.KK18={fcredit,qAnchorAt,qStarts,little:()=>littleNow()}}catch(e){}
+/* where each ayah starts, counting the surah's words from the first */
+const qOff=num=>{const o=[];let t=0;SU[SN[num]].a.forEach(a=>{o.push(t);t+=a.length});o.push(t);return o};
+const qFlat=()=>{const o=ctx.qoff||(ctx.qoff=qOff(ctx.num));return ctx.E.map(x=>o[x.ai]+x.wi)};
+QL.begin=()=>{ctx.J=null;ctx.qoff=null;try{
+  const ref=QL.ref&&QL.ref[ctx.num],s=SU[SN[ctx.num]];if(!ref||ref.length!==s.a.length||ref.some((a,i)=>a.length!==s.a[i].length))return;
+  const fl=qFlat(),nps=partsOf(ctx.num).length,chain=ctx.k>=0&&ctx.k<nps-1&&chainOn();
+  ctx.J=qJudge({R:ref.flat(),X:s.a.flat().map(w=>AN0(w[0])),at0:fl[0],n:chain?qOff(ctx.num).pop():fl[fl.length-1]+1});ctx.J.num=ctx.num}catch(e){ctx.J=null}};
+const qJ=()=>view==='hr'&&ctx.ph!=='res'&&ctx.J&&ctx.J.num===ctx.num?ctx.J:null;
+QL.words=()=>{const J=qJ(),r=J&&QL.ref[ctx.num];return r?{words:J.all||(J.all=r.flat()),at:J.at}:null};
+QL.main=(r,a,en,th)=>{const J=qJ();if(J){J.energy(en,th);J.main(r,a)}};
+QL.live=(r,a,b)=>{const J=qJ();if(J)J.live(r,a,b)};
+QL.next=(en,th,stopped)=>{const J=qJ();if(!J)return null;J.energy(en,th);return J.next(stopped)};
+QL.look=(r,L)=>{const J=qJ();if(J)J.look(r,L)};
+QL.settle=(en,th)=>{const J=qJ();if(J){J.energy(en,th);J.settle(true)}};
+/* put the words counted so far on the screen */
+QL.sync=()=>{const J=qJ();if(!J)return false;const fl=qFlat(),end=fl[fl.length-1];
+  fl.forEach((f,i)=>{if(J.w[f]||J.T[f])ctx.got.add(i)});
+  for(let j=0;j<6;j++)if(J.w[end+1+j]&&J.w[end+1+j].how==='f')ctx.nx.add(j);return true};
+/* keep-going mode waits a moment for unclear words of this part to be checked before giving its stars */
+QL.wait=()=>{const J=qJ();return !!(J&&J.next(false))};
+try{window.KK18={qJudge,little:()=>littleNow()}}catch(e){}
 
 /* ---------- v19: stories read aloud ----------
    Saif's own voice (an ElevenLabs voice made from his recordings) reads each part as its page opens. On a page with an

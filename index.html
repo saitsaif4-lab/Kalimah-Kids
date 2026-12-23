@@ -461,6 +461,7 @@ main>.tiles div{background:var(--card)}
 
 /* Quran listener status */
 .qlst{font-size:13px;line-height:1.45;color:var(--mut,#666);margin:14px auto 0;max-width:420px;text-align:center}
+.qll{display:block}
 .qlst .btn{margin:8px auto 0;display:flex}
 .qlst .qlon{font-weight:700;color:var(--ok,#1f8a4c)}
 .qlbar{display:block;height:6px;border-radius:3px;background:rgba(127,127,127,.25);overflow:hidden;margin:0 auto 6px;max-width:240px}
@@ -2057,7 +2058,7 @@ const inClaude=()=>!!(window.claude&&typeof window.claude.use==='function');
 const micHere=()=>{if(HEAR.native)return true;try{const fp=document.featurePolicy;if(fp&&fp.allowsFeature&&!fp.allowsFeature('microphone'))return false}catch(e){}return !inClaude()};
 const MICWHY='<p class="note micwhy"><b>Grown-ups:</b> apps opened inside Claude aren’t allowed to use the microphone, so here a grown-up listens instead. For the app to listen and check, open Kalimah Kids as its own iPhone app or website (ask whoever shared it with you).</p>';
 function hearKind(){
-  if(typeof QL!=='undefined'&&QL.st==='ready'&&!HEAR.blocked.q&&QL.can())return 'q';
+  if(typeof QL!=='undefined'&&(QL.st==='ready'||QL.st==='loading')&&!HEAR.blocked.q&&QL.can())return 'q';  /* Dec 23: also while it's getting ready, so nobody waits for the microphone */
   if(HEAR.native&&!HEAR.blocked.native)return 'native';
   if(inClaude())return HEAR.dict&&!HEAR.blocked.dict?'dict':null;
   if((window.SpeechRecognition||window.webkitSpeechRecognition)&&!HEAR.blocked.web)return 'web';
@@ -2301,7 +2302,7 @@ function hctl(){
   el.innerHTML=`<button class="mic${on?' on':''}" data-a="hmic"${fin?' disabled':''} aria-label="${on?'Stop: I have finished':'Start reciting'}">${on?IC.stop:MICI}</button>
    <p class="hmsg" id="hmsg">${fin?'Checking…':on?(ctx.micWait?'Getting the microphone ready… start when it says Listening.':'Listening… recite from memory, then tap when you’ve finished.'):'Tap the microphone, then recite <b>from memory</b>.'}</p>
    <div class="hrow"><button class="btn ghost sm" data-a="hbeg"${on||fin?' disabled':''}>${IC.play} How it starts</button><button class="btn ghost sm" data-a="hhint"${fin?' disabled':''}>💡 Hint</button></div>
-   ${on||fin?'':`<button class="lnk" data-a="hadult">A grown-up will listen instead</button><p class="qlst" id="qlst"${qlLine()?'':' hidden'}>${qlLine()}</p>`}`;
+   ${on||fin?`<p class="qlst" id="qlst"${qlBusy()?'':' hidden'}>${qlBusy()}</p>`:`<button class="lnk" data-a="hadult">A grown-up will listen instead</button><p class="qlst" id="qlst"${qlLine()?'':' hidden'}>${qlLine()}</p>`}`;
 }
 A.hmic=()=>{
   if(view!=='hr')return;
@@ -2352,7 +2353,7 @@ function hpaint(fin){
     el.className='w hw'+(h?' hint':g?' got':fin?' miss':'')+(!fin&&!g&&!h&&i===last+1&&ctx.ph==='on'?' nx':'');el.setAttribute('aria-label',g||h||fin?'':'Hidden word')});
   const pc=document.getElementById('hpc'),pn=document.getElementById('hpn');if(pc)pc.style.width=Math.round(n/ctx.E.length*100)+'%';if(pn)pn.textContent=n+' / '+ctx.E.length;
 }
-const HMSG={'not_granted':'The microphone isn’t allowed. A grown-up can allow it, or listen instead.','not-allowed':'The microphone isn’t allowed. A grown-up can allow it, or listen instead.','service-not-allowed':'Speech checking isn’t allowed here, so a grown-up can listen instead.','network':'Checking needs the internet. Try again when you’re online.','rate_limited':'Too busy right now. Try again in a moment.','unavailable':'Checking in Arabic isn’t available here, so a grown-up can listen instead.','audio-capture':'No microphone was found.'};
+const HMSG={'not_granted':'The microphone isn’t allowed. A grown-up can allow it, or listen instead.','not-allowed':'The microphone isn’t allowed. A grown-up can allow it, or listen instead.','service-not-allowed':'Speech checking isn’t allowed here, so a grown-up can listen instead.','network':'Checking needs the internet. Try again when you’re online.','rate_limited':'Too busy right now. Try again in a moment.','unavailable':'Checking in Arabic isn’t available here, so a grown-up can listen instead.','audio-capture':'No microphone was found.','listener':'The Quran listener couldn’t start. Try again, or ask a grown-up to listen.'};
 function hdone(err){
   clearTimeout(ctx.autoT);ctx.autoT=0;if(ctx.ph==='res')return;if(ctx.upT){clearTimeout(ctx.upT);ctx.upT=0}if(ctx.txt)hupd2(ctx.txt);
   if(!ctx.txt.trim()){ctx.ph='idle';if(!hearKind())ctx.kind=null;toast(err&&err!=='hidden'?(HMSG[err]||'The microphone didn’t work. Try again, or ask a grown-up to listen.'):'I didn’t hear anything. Try again, a little louder!');hctl();hpaint(false);return}
@@ -2370,7 +2371,7 @@ A.hbeg=()=>{stopAudio();recAyah(ctx.num,ctx.E[0].ai,{upto:2},null)};
 A.hshow=()=>{ctx.show=!ctx.show;const b=document.getElementById('hb');if(b)b.classList.toggle('show',ctx.show);hctl()};
 A.hadult=()=>{
   if(view!=='hr')return;const L=me(),s=SU[SN[ctx.num]],part=ctx.k>=0&&partsOf(ctx.num).length>1?' (part '+(ctx.k+1)+')':'';
-  if(ctx.ph==='on'){ctx.ph='idle';hearAbort();hctl()}
+  if(ctx.ph==='on'||ctx.ph==='fin'){ctx.ph='idle';hearAbort();hctl()}
   gate(`Listen to ${esc(L?L.name:'your child')} recite ${esc(s.n)}${part} from memory, then say how it went.`,()=>openSheet(`<h2>How did ${esc(L?L.name:'they')} do?</h2><p class="note">${esc(s.n)}${part}, recited from memory.</p><div class="rate"><button class="btn alt" data-a="hrate" data-v="3">⭐⭐⭐ Perfect, no mistakes</button><button class="btn alt" data-a="hrate" data-v="2">⭐⭐ Good, one or two slips</button><button class="btn ghost" data-a="hrate" data-v="1">⭐ Needs more practice</button></div><button class="btn ghost" data-a="hrcancel">Cancel</button>`))};
 A.hrate=v=>{closeSheet();if(view!=='hr')return;ctx.ph='idle';hresult(Math.max(1,Math.min(3,+v||1)),'adult')};
 A.hrcancel=()=>{closeSheet();if(view==='hr'&&ctx.ph!=='res'){ctx.ph='idle';hctl()}};
@@ -3923,28 +3924,49 @@ QL.load=()=>{if(QL.st==='loading'||QL.st==='ready'||!QL.can())return;QL.st='load
   /* how the model spells every word of the app's surahs, for checking the words the child should be saying */
   if(!QL.ref)qlRef();
   w.onmessage=e=>{const m=e.data||{};
-    if(m.t==='prog'){QL.p=m.p;qlPaint()}
-    else if(m.t==='ready'){QL.st='ready';QL.p=1;qlPaint()}
-    else if(m.t==='err'){QL.st='failed';QL.err=m.e||'';qlPaint()}
+    if(m.t==='prog'){const o=Math.round(QL.p*100);QL.p=m.p;if(Math.round(m.p*100)!==o)qlPaint()}
+    else if(m.t==='ready'){QL.st='ready';QL.p=1;setTimeout(()=>qlBoot(0),5000);qlPaint()}
+    else if(m.t==='err'){QL.st='failed';QL.err=m.e||'';qlBoot(0);qlPaint()}
     else if(m.t==='res'){const f=QL.cb[m.id];delete QL.cb[m.id];if(f)f(m)}};
   w.onerror=e=>{QL.st='failed';QL.err=String((e&&e.message)||'worker');qlPaint();for(const k in QL.cb){const f=QL.cb[k];delete QL.cb[k];f({text:'',err:'worker'})}};
   w.postMessage({t:'load'})};
 /* kept in its own cache (not one the app's updates clear), so checking works offline too */
 async function qlRef(){const u='ql/ref.json';let c=null,r=null;try{c=await caches.open('ql-ref')}catch(e){}
   try{r=await fetch(u,{cache:'no-cache'});if(r.ok&&c)await c.put(u,r.clone())}catch(e){r=null}
-  try{if((!r||!r.ok)&&c)r=await c.match(u);if(r&&r.ok)QL.ref=await r.json()}catch(e){}}
+  try{if((!r||!r.ok)&&c)r=await c.match(u);if(r&&r.ok)QL.ref=await r.json()}catch(e){}QL.refEnd=1}
+/* ready to check, not only downloaded */
+QL.up=()=>QL.st==='ready'&&!!(QL.ref||QL.refEnd);
 QL.asr=(a,o)=>new Promise(res=>{if(QL.st!=='ready'||!QL.w){res({text:''});return}const id=++QL.id;QL.cb[id]=res;QL.w.postMessage(Object.assign({t:'asr',id,audio:a},o||{}),[a.buffer])});
 /* turned on before on this phone: get it ready in the background whenever the hifz pages open */
 // Dec 9: Saif asked for the Quran listener to be on automatically. It now starts (one download, then kept on the
 // phone) whenever My Hifz is opened, unless a grown-up chose "use the phone's listener" (stored as '0').
 const qlAuto=()=>{if(qlPref()!=='0'&&QL.can()&&QL.st!=='failed')QL.load()};
+/* Dec 23 (Saif: "make sure it loads straight away so there is no waiting"): on a phone that already has the listener, or has
+   used My Hifz before, it gets ready quietly as soon as the app opens. A new phone still downloads it only when My Hifz is
+   first opened, so nobody spends 100 MB on something they don't use. If the app was cut off twice in a row while getting it
+   ready (an old phone short of memory), it waits for My Hifz to be opened again. */
+const QLB='kalimah-ql-boot',qlBoot=n=>{try{if(n)localStorage.setItem(QLB,n);else localStorage.removeItem(QLB)}catch(e){}};
+async function qlWarm(){try{
+  if(qlPref()==='0'||!QL.can()||QL.st!=='none'||!window.caches)return;const n=+(localStorage.getItem(QLB)||0);if(n>=2)return;
+  const has=await caches.has('ql-tilawi-1')&&!!await(await caches.open('ql-tilawi-1')).match('ql/models/tilawi-fastconformer.onnx');
+  if(!has){if(!await caches.has('transformers-cache'))return;const c=navigator.connection;if(c&&(c.saveData||c.type==='cellular'))return}
+  if(QL.st!=='none')return;qlBoot(n+1);QL.load()}catch(e){}}
+setTimeout(qlWarm,900);
+addEventListener('pagehide',()=>qlBoot(0));document.addEventListener('visibilitychange',()=>{if(document.hidden)qlBoot(0)});
+/* the app's sound files are kept for offline use only once the listener isn't downloading, so they never hold it back */
+try{if(navigator.serviceWorker&&!inClaude()){const f=()=>{if(QL.st==='loading'){setTimeout(f,3000);return}navigator.serviceWorker.ready.then(r=>{if(r.active)r.active.postMessage({t:'sounds'})}).catch(()=>{})};
+  setTimeout(f,6000);navigator.serviceWorker.addEventListener('controllerchange',()=>setTimeout(f,6000))}}catch(e){}
 function qlLine(){
   if(!QL.can())return '';
   if(QL.st==='ready')return `<span class="qlon">🎧 Quran listener on</span> <button class="lnk" data-a="qloff">use the phone’s listener</button>`;
-  if(QL.st==='loading')return `<span class="qlbar"><i style="width:${Math.round(QL.p*100)}%"></i></span>🎧 Getting the Quran listener ready… ${Math.round(QL.p*100)}%`;
+  if(QL.st==='loading')return `<span class="qlbar"><i style="width:${Math.round(QL.p*100)}%"></i></span><span class="qll">🎧 Getting the Quran listener ready… ${Math.round(QL.p*100)}%</span><span class="qll">You can start now. It will check everything you recite.</span>`;
   if(QL.st==='failed')return `The Quran listener couldn’t start on this phone, so the phone’s own listener is used. <button class="lnk" data-a="qlon">Try again</button>`;
   return `<b>Grown-ups:</b> for more accurate checking, turn on the <b>Quran listener</b>. It’s trained on Quran recitation and runs on this phone (one-time download, about ${QLMB} MB, best on Wi-Fi). <button class="btn ghost sm" data-a="qlon">🎧 Turn it on</button>`}
+/* while reciting or checking, if the listener isn't ready yet */
+function qlBusy(){if(ctx.kind!=='q'||QL.up())return '';const p=Math.min(99,Math.round(QL.p*100));
+  return `<span class="qlbar"><i style="width:${p}%"></i></span><span class="qll">🎧 Getting the Quran listener ready… ${p}%</span>${ctx.ph==='fin'?'<button class="lnk" data-a="hadult">A grown-up will listen instead</button>':'<span class="qll">Carry on reciting. It will check everything you recite.</span>'}`}
 function qlPaint(){
+  if(view==='hr'&&(ctx.ph==='on'||ctx.ph==='fin')){const el=document.getElementById('qlst');if(el){const h=qlBusy();el.innerHTML=h;el.hidden=!h}return}
   if(view==='hr'&&ctx.ph==='idle'){const k=hearKind();if(k!==ctx.kind){ctx.kind=k;hctl();return}}
   const el=document.getElementById('qlst');if(el){el.innerHTML=qlLine();el.hidden=!el.innerHTML}}
 A.qlon=()=>{qlSet('1');if(QL.st==='failed')QL.st='none';QL.load();qlPaint()};
@@ -3956,7 +3978,7 @@ function qlListen(s){
   const AC=window.AudioContext||window.webkitAudioContext,R16=16000,FR=1600;  // energy is measured every 0.1 s
   let ac;try{ac=new AC()}catch(e){HEAR.blocked.q=1;setTimeout(()=>s.end('audio-capture'),0);return}
   try{ac.resume()}catch(e){}
-  let buf=new Float32Array(R16*90),n=0,acc=0,cnt=0,pos=0,step=3,fa=0,fn=0,seg=0,lastN=0,lastPass=0,busy=false,stopped=false,stopT=0,drained=false,closed=false,tick=0,committed='',hyp='',stream=null,proc=null,src=null;
+  let buf=new Float32Array(R16*90),n=0,acc=0,cnt=0,pos=0,step=3,fa=0,fn=0,seg=0,lastN=0,lastPass=0,busy=false,stopped=false,stopT=0,drained=false,closed=false,tick=0,up=false,committed='',hyp='',stream=null,proc=null,src=null;
   const en=[];
   const push=v=>{if(n>=buf.length){const b=new Float32Array(buf.length*2);b.set(buf);buf=b}buf[n++]=v;fa+=v*v;if(++fn===FR){en.push(Math.sqrt(fa/FR));fa=0;fn=0}};
   /* speech is anything clearly louder than the room's background noise. The limits keep a quiet voice, or a long
@@ -3965,7 +3987,7 @@ function qlListen(s){
      daughter's reciting for silence and cut ayahs apart (21 of 34 words heard instead of 28), so everyone gets the lower one. */
   const thr=()=>{const k=en.slice(-300).sort((a,b)=>a-b),f=k[Math.floor(k.length*.1)]||0;return Math.min(.010,Math.max(.002,f*2.5))};
   const close=()=>{if(closed)return;closed=true;try{stream&&stream.getTracks().forEach(t=>t.stop())}catch(e){}try{src&&src.disconnect();proc&&proc.disconnect()}catch(e){}try{ac.close()}catch(e){}};
-  const finish=()=>{clearInterval(tick);close();s.end(null)};
+  const finish=e=>{clearInterval(tick);close();s.end(e||null)};
   function pass(a,b,fin,ov){busy=true;lastPass=Date.now();lastN=b;const au=buf.slice(a,b);
     QL.asr(au,QL.words&&QL.words()||{}).then(r=>{busy=false;if(r.ms)QL.ms=r.ms;if(s.dead){finish();return}
       const t=(r.text||'').trim();QL.log.push([+(a/R16).toFixed(1),+(b/R16).toFixed(1),fin?1:0,t,r.ms|0]);if(QL.log.length>60)QL.log.shift();
@@ -3981,15 +4003,20 @@ function qlListen(s){
   /* Each stretch between pauses (usually one ayah) is checked on its own: the model hears short pieces best.
      Pauses are found anywhere in what has been recorded, not just at the end, so a slow phone never misses one. */
   function loop(){
+    if(s.dead){finish();return}
     if(busy||closed&&!stopped)return;
+    /* Dec 23: the microphone starts at once. If the listener is still getting ready, the reciting is kept here and checked from the start as soon as it is. */
+    if(!up){if(QL.st==='failed'||QL.st==='none'){finish('listener');return}if(!QL.up())return;up=true;if(stopped)stopT=Date.now();try{if(!ctx.J&&QL.begin)QL.begin()}catch(e){}qlPaint()}
     const nf=en.length,th=thr(),sf=Math.floor(seg/FR);let sp=0,last=-1,run=0,cut=-1;
     for(let i=sf;i<nf;i++){if(en[i]>th){if(run>=5&&sp>=8&&cut<0)cut=i-(run>>1);sp++;last=i;run=0}else run++}
     const segSec=(n-seg)/R16;
-    if(stopped){if(!drained&&sp>=3&&n-seg>R16*.4){drained=true;pass(seg,n,true)}else if(Date.now()-stopT<9000&&again()){}else{try{QL.settle&&QL.settle(en,thr());s.push()}catch(e){}finish()}return}
-    if(sp<3){if(committed&&segSec>.6&&again())return;if(segSec>3){const ns=Math.max(seg,n-(R16>>1));if(ns-seg>R16)QL.log.push(['skip',+(seg/R16).toFixed(1),+(ns/R16).toFixed(1),+th.toFixed(4)]);seg=ns}return}  // nothing said yet: keep the piece short
-    if(cut>0){pass(seg,cut*FR,true);return}                                   // a pause between two stretches of reciting
-    if(run>=6&&sp>=8){pass(seg,Math.min(n,(last+3)*FR),true);return}          // a pause at the end
-    if(segSec>=12){let bi=nf-3,bv=1e9;for(let i=Math.max(sf+40,nf-50);i<nf-3;i++){const v=en[i]+en[i+1]+en[i+2];if(v<bv){bv=v;bi=i+1}}pass(seg,bi*FR,true,R16*.5);return}  // no pause for 12 s: cut at the quietest moment, overlapping a little so no word is split
+    if(stopped&&segSec<13){if(!drained&&sp>=3&&n-seg>R16*.4){drained=true;pass(seg,n,true)}else if(Date.now()-stopT<9000&&again()){}else{try{QL.settle&&QL.settle(en,thr());s.push()}catch(e){}finish()}return}
+    if(stopped)stopT=Date.now();   // still catching up: the time for a second listen starts afterwards
+    if(sp<3&&!stopped){if(committed&&segSec>.6&&again())return;if(segSec>3){const ns=Math.max(seg,n-(R16>>1));if(ns-seg>R16)QL.log.push(['skip',+(seg/R16).toFixed(1),+(ns/R16).toFixed(1),+th.toFixed(4)]);seg=ns}return}  // nothing said yet: keep the piece short
+    const far=sf+120;   // catching up after a wait: no piece longer than about 12 s
+    if(cut>0&&cut<=far+5){pass(seg,cut*FR,true);return}                                   // a pause between two stretches of reciting
+    if(run>=6&&sp>=8&&last<=far+5){pass(seg,Math.min(n,(last+3)*FR),true);return}          // a pause at the end
+    if(segSec>=12){const ne=Math.min(nf,far+5);let bi=ne-3,bv=1e9;for(let i=Math.max(sf+40,ne-50);i<ne-3;i++){const v=en[i]+en[i+1]+en[i+2];if(v<bv){bv=v;bi=i+1}}pass(seg,bi*FR,true,R16*.5);return}  // no pause for 12 s: cut at the quietest moment, overlapping a little so no word is split
     if(sp>=20&&Date.now()-lastPass>=Math.max(2500,QL.ms*1.6)&&n-lastN>=R16)pass(seg,n,false);  // a live guess during a long stretch
     if(n>R16*900)s.stop();                                                    // 15 minutes is plenty
   }

@@ -1486,7 +1486,10 @@ function merge(a,b){
 }
 
 /* ---------- sound: recitation clips, the device's Arabic voice, and little beeps ---------- */
-try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+/* iPhone and iPad: 'playback' lets sounds play even with the silent switch on, but Safari refuses the microphone in that mode.
+   micMode(1) goes before the microphone opens, micMode(0) once it is closed (changing it earlier would cut the microphone off). */
+function micMode(on){try{if(navigator.audioSession)navigator.audioSession.type=on?'play-and-record':'playback'}catch(e){}}
+micMode(0);
 const synth=window.speechSynthesis||null;let voice=null,T=null,hinted=false,AC=null;
 function pickVoice(){try{const vs=synth.getVoices()||[];voice=vs.find(v=>/^ar[-_]SA/i.test(v.lang))||vs.find(v=>/^ar/i.test(v.lang))||null}catch(e){}}
 if(synth){pickVoice();try{synth.addEventListener('voiceschanged',pickVoice)}catch(e){}}
@@ -2093,8 +2096,9 @@ function hearStart(onText,onEnd){
   /* the phone's other guesses for the same speech are kept too: a word counts if any guess has it */
   s.push=()=>{if(HS===s&&!s.dead){const m=(s.c+' '+s.cur).trim(),alts=[1,2].map(a=>(s.cA[a]+' '+(s.curA?s.curA[a]:s.cur)).trim()).filter(x=>x&&x!==m);onText(m,alts)}};
   s.roll=()=>{for(let a=1;a<3;a++)s.cA[a]+=' '+(s.curA?s.curA[a]:s.cur);s.c+=' '+s.cur;s.cur='';s.curA=null};
-  s.end=err=>{if(s.ended)return;s.ended=true;s.want=false;clearInterval(s.wd);if(HS===s)HS=null;if(!s.dead)onEnd(err||null)};
+  s.end=err=>{if(s.ended)return;s.ended=true;s.want=false;clearInterval(s.wd);if(HS===s)HS=null;if(!HS&&k!=='native')micMode(0);if(!s.dead)onEnd(err||null)};
   if(k==='web'){
+    micMode(1);
     const C=window.SpeechRecognition||window.webkitSpeechRecognition;
     const run=()=>{const r=new C();s.r=r;let err=null;r.lang='ar-SA';r.continuous=true;r.interimResults=true;r.maxAlternatives=3;
       r.onresult=e=>{const A=['','',''];for(let i=0;i<e.results.length;i++){const q=e.results[i];for(let a=0;a<3;a++)A[a]+=' '+((q[a]||q[0]).transcript)}s.cur=A[0];s.curA=A;s.act=Date.now();s.push()};
@@ -2104,7 +2108,7 @@ function hearStart(onText,onEnd){
         if(s.want&&(!err||err==='no-speech'||err==='aborted')&&s.n++<40){try{run()}catch(x){s.end('upstream_error')}}
         else s.end(s.want&&err&&err!=='no-speech'&&err!=='aborted'?err:null)};
       r.start()};
-    try{run()}catch(e){return false}
+    try{run()}catch(e){micMode(0);return false}
     s.stop=()=>{try{s.r.stop()}catch(e){s.end(null)}};
   }else if(k==='q'){
     qlListen(s);
@@ -2449,7 +2453,7 @@ A.hrnext=()=>go('hr',{num:ctx.num,k:ctx.k+1});
 A.hlagain=()=>go('hl',{num:ctx.num,k:ctx.k});
 
 /* ---------- record yourself and listen back (where the device allows the microphone) ---------- */
-let RC=null;const RA=new Audio();
+let RC=null,RCW=0;const RA=new Audio();  /* RCW: waiting for the phone to allow the microphone */
 const recStop=()=>{try{if(RC&&RC.mr&&RC.mr.state==='recording')RC.mr.stop()}catch(e){}try{RA.pause()}catch(e){}};
 A.hrec=()=>{stopAudio();openSheet(`<h2>Record yourself</h2><p>Recite ${esc(SU[SN[ctx.num]].n)} from memory, then listen back. Does it sound like the Qari?</p>
   ${micHere()?'<button class="btn" data-a="hrgo" id="hrgo">🎙 Start recording</button>':MICWHY.replace('here a grown-up listens instead','recording yourself isn’t possible here').replace('For the app to listen and check','To record yourself')}${micHere()?`<button class="btn alt" data-a="hrplay" id="hrplay"${RC&&RC.url&&RC.num===ctx.num?'':' disabled'}>${IC.play} Play my recording</button>`:''}<button class="btn alt" data-a="hrqari" id="hrq">${IC.play} Play the Qari</button><button class="btn ghost" data-a="hrdone">Done</button>`)};
@@ -2457,11 +2461,15 @@ A.hrgo=()=>{
   if(RC&&RC.mr&&RC.mr.state==='recording'){RC.mr.stop();return}
   const md=navigator.mediaDevices,no=()=>toast(inClaude()?'Apps inside Claude can’t use the microphone. Open Kalimah Kids as its own app or website to record.':'The microphone didn’t start. Check that this app is allowed to use it in your settings.');
   if(!md||!md.getUserMedia||!window.MediaRecorder){no();return}
+  if(RCW)return;RCW=1;
   stopAudio();try{RA.pause()}catch(e){}
-  md.getUserMedia({audio:true}).then(st=>{const ch=[],mr=new MediaRecorder(st),num=ctx.num;if(RC&&RC.url)URL.revokeObjectURL(RC.url);RC={mr,num};
+  micMode(1);
+  const off=st=>{try{st&&st.getTracks().forEach(t=>t.stop())}catch(e){}if(!HS)micMode(0)};
+  md.getUserMedia({audio:true}).then(st=>{RCW=0;if(sheet.hidden||!document.getElementById('hrgo')){off(st);return}  /* the panel was closed while the phone was asking */
+    try{const ch=[],mr=new MediaRecorder(st),num=ctx.num;if(RC&&RC.url)URL.revokeObjectURL(RC.url);RC={mr,num};
     mr.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};
-    mr.onstop=()=>{st.getTracks().forEach(t=>t.stop());RC.url=URL.createObjectURL(new Blob(ch,{type:mr.mimeType||'audio/mp4'}));const b=document.getElementById('hrgo'),pl=document.getElementById('hrplay');if(b)b.innerHTML='🎙 Record again';if(pl)pl.disabled=false};
-    mr.start();const b=document.getElementById('hrgo');if(b)b.innerHTML=IC.stop+' Stop recording'}).catch(no)};
+    mr.onstop=()=>{off(st);RC.url=URL.createObjectURL(new Blob(ch,{type:mr.mimeType||'audio/mp4'}));const b=document.getElementById('hrgo'),pl=document.getElementById('hrplay');if(b)b.innerHTML='🎙 Record again';if(pl)pl.disabled=false};
+    mr.start();const b=document.getElementById('hrgo');if(b)b.innerHTML=IC.stop+' Stop recording'}catch(e){off(st);throw e}}).catch(e=>{RCW=0;off();const nm=e&&e.name;if(nm==='NotAllowedError'||nm==='SecurityError'||inClaude())no();else toast('The microphone didn’t start. Close the app, open it again and try once more.')})};
 A.hrplay=()=>{if(RC&&RC.url){stopAudio();try{RA.src=RC.url;const x=RA.play();if(x&&x.catch)x.catch(()=>{})}catch(e){}}};
 A.hrqari=(v,b)=>{try{RA.pause()}catch(e){}if(b.classList.contains('on')){stopAudio();b.classList.remove('on');b.innerHTML=IC.play+' Play the Qari';return}
   stopAudio();b.classList.add('on');b.innerHTML=IC.stop+' Stop the Qari';const s=SU[SN[ctx.num]];
@@ -2952,7 +2960,7 @@ A.hmic=()=>{
 const _hrgo=A.hrgo;
 A.hrgo=()=>{
   const rec=RC&&RC.mr&&RC.mr.state==='recording';
-  if(!rec&&!micOK()){micGate(()=>{if(view!=='hr')return;A.hrec();_hrgo()});return}
+  if(!rec&&!micOK()){micGate(()=>{if(view!=='hs'&&view!=='hr')return;A.hrec();_hrgo()})  /* Dec 23: the button is on the surah's page ('hs'), so nothing happened after the question */;return}
   _hrgo();
 };
 A.micreset=()=>{micSet(0);toast('A grown-up will be asked before the microphone is used again.');R.parents()};
@@ -4002,8 +4010,9 @@ A.qloff=()=>{qlSet('0');QL.st='none';try{QL.w&&QL.w.terminate()}catch(e){}QL.w=n
 
 /* listening with the Quran listener: record at 16 kHz, find the pauses, and turn each stretch of reciting into text */
 function qlListen(s){
+  micMode(1);  /* iPhone: before the sound system and the microphone are opened */
   const AC=window.AudioContext||window.webkitAudioContext,R16=16000,FR=1600;  // energy is measured every 0.1 s
-  let ac;try{ac=new AC()}catch(e){HEAR.blocked.q=1;setTimeout(()=>s.end('audio-capture'),0);return}
+  let ac;try{ac=new AC()}catch(e){HEAR.blocked.q=1;micMode(0);setTimeout(()=>s.end('audio-capture'),0);return}
   try{ac.resume()}catch(e){}
   let buf=new Float32Array(R16*90),n=0,acc=0,cnt=0,pos=0,step=3,fa=0,fn=0,seg=0,lastN=0,lastPass=0,busy=false,stopped=false,stopT=0,drained=false,closed=false,tick=0,up=false,committed='',hyp='',stream=null,proc=null,src=null;
   const en=[];
@@ -4013,7 +4022,7 @@ function qlListen(s){
   /* Dec 21: children's voices are often quiet, big learners' too. The higher line used for big learners took his younger
      daughter's reciting for silence and cut ayahs apart (21 of 34 words heard instead of 28), so everyone gets the lower one. */
   const thr=()=>{const k=en.slice(-300).sort((a,b)=>a-b),f=k[Math.floor(k.length*.1)]||0;return Math.min(.010,Math.max(.002,f*2.5))};
-  const close=()=>{if(closed)return;closed=true;try{stream&&stream.getTracks().forEach(t=>t.stop())}catch(e){}try{src&&src.disconnect();proc&&proc.disconnect()}catch(e){}try{ac.close()}catch(e){}};
+  const close=()=>{if(closed)return;closed=true;try{stream&&stream.getTracks().forEach(t=>t.stop())}catch(e){}try{src&&src.disconnect();proc&&proc.disconnect()}catch(e){}try{ac.close()}catch(e){}if(!HS||HS===s)micMode(0)};
   const finish=e=>{clearInterval(tick);close();s.end(e||null)};
   function pass(a,b,fin,ov){busy=true;lastPass=Date.now();lastN=b;const au=buf.slice(a,b);
     QL.asr(au,QL.words&&QL.words()||{}).then(r=>{busy=false;if(r.ms)QL.ms=r.ms;if(s.dead){finish();return}
@@ -4051,7 +4060,7 @@ function qlListen(s){
   s.stop=()=>{if(stopped)return;stopped=true;stopT=Date.now();close();if(!tick){finish();return}if(!busy)loop()};
   /* no echo cancelling or noise removal: they are made for phone calls and can wipe out the long, sung sounds of recitation */
   navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:false,noiseSuppression:false,autoGainControl:true}}).then(st=>{
-    stream=st;if(stopped||!s.want){close();s.end(null);return}
+    stream=st;if(closed||stopped||!s.want){try{st.getTracks().forEach(t=>t.stop())}catch(e){}close();s.end(null);return}  /* stopped before the phone had allowed it: turn it off again */
     src=ac.createMediaStreamSource(st);step=ac.sampleRate/R16;proc=ac.createScriptProcessor(4096,1,1);
     proc.onaudioprocess=e=>{if(closed)return;const x=e.inputBuffer.getChannelData(0);for(let i=0;i<x.length;i++){acc+=x[i];cnt++;if(++pos>=step){pos-=step;push(acc/cnt);acc=0;cnt=0}}};
     const g=ac.createGain();g.gain.value=0;src.connect(proc);proc.connect(g);g.connect(ac.destination);
@@ -5142,7 +5151,7 @@ if(NAT){
     document.querySelectorAll('#app main .glist').forEach(g=>{if(!g.children.length){const h=g.previousElementSibling;if(h&&/^H[23]$/.test(h.tagName))h.remove();g.remove()}});
   }catch(e){}return r}}
 }
-try{window.KK31={kkBack,NAT,bk:()=>({on:!!PREF,ok:bkOk})}}catch(e){}
+try{window.KK31={kkBack,rec:()=>RC&&RC.url,NAT,bk:()=>({on:!!PREF,ok:bkOk})}}catch(e){}
 
 function hcert(){
   const L=me(),p=P(),all=ctx.h==='ja'||ctx.h==='jt',jt=ctx.h==='jt',c=all?(jt?11:37):Math.max(1,+ctx.h||1),ms=HZALL.filter(n=>hmem(p,n)).map(n=>[hget(p,n).m,n]).sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0);

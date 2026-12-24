@@ -1153,6 +1153,17 @@ html.ur .tbtn[data-t="back"]{transform:scaleX(-1)}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .qlst .qlon{color:#7FDCA4}}
 :root[data-theme=dark] .qlst .qlon{color:#7FDCA4}
 .hudsay{position:relative}.hudsay::after{content:"";position:absolute;inset:-9px}
+
+/* ---------- Dec 24: repeat an ayah ---------- */
+.rpgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:8px;max-height:168px;overflow:auto;padding:2px}
+.rpgrid button{min-height:46px;border-radius:12px;background:var(--tq2);color:var(--tqink);font-weight:800;font-size:18px}
+.rpgrid button.on{background:#0B7F7B;color:#fff}
+.rpar{font-size:26px;line-height:1.9;text-align:center;margin:10px 0 2px;max-height:104px;overflow:auto}
+.arep{position:sticky;top:76px;z-index:3;display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--card);border:2px solid var(--tq);border-radius:18px;padding:8px 12px;margin:10px 0;box-shadow:0 6px 18px rgba(0,0,0,.16)}
+.arep .btn{margin:0;width:auto;flex:none}
+.rpt{flex:1;min-width:84px;display:flex;flex-direction:column;line-height:1.25}.rpt small{font-weight:700;opacity:.85;font-size:15px}
+.rpy{flex:1 1 100%;order:3;text-align:center;font-size:18px}
+.hlb{display:flex;gap:8px;flex-wrap:wrap}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -1705,7 +1716,7 @@ R.surah=()=>{
    <p class="sinfo">Surah ${s.num} · ${s.en} · ${s.a.length} ayahs · ${qariBtn()}</p>
    ${LS?`<section class="lesson"><b>🎬 ${LS.t}</b><small class="note" style="margin:0">${LS.sub}</small><video id="lvid" src="${LS.v}" poster="${LS.p}" controls playsinline preload="metadata"></video><button class="btn" data-a="lquiz">What can we learn? Quiz</button></section><h2 style="margin-top:22px">Read and listen, word by word</h2>`:''}
    <div class="seg"><button data-a="mode" data-v="read" class="${ctx.mode==='read'?'on':''}">Tap and learn</button><button data-a="mode" data-v="hunt" class="${ctx.mode==='hunt'?'on':''}">Word hunt</button></div>
-   ${ctx.mode==='hunt'?'<div class="hunt" id="hunt"></div>':`<div class="tools"><label class="tog"><input type="checkbox" id="all"${ctx.all?' checked':''}> Show every meaning</label><button class="btn alt sm" data-a="playall" id="pall">${IC.play} Play surah</button>${slowBtn()}<button class="btn ghost sm" data-a="bgl" data-v="${s.num}">🎧 Listen while playing</button></div>`}
+   ${ctx.mode==='hunt'?'<div class="hunt" id="hunt"></div>':`<div class="tools"><label class="tog"><input type="checkbox" id="all"${ctx.all?' checked':''}> Show every meaning</label><button class="btn alt sm" data-a="playall" id="pall">${IC.play} Play surah</button>${slowBtn()}${repBtn()}<button class="btn ghost sm" data-a="bgl" data-v="${s.num}">🎧 Listen while playing</button></div>`}
    ${s.num!==1?'<p class="ar bism" lang="ar">بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ</p>':''}
    <div class="mushaf${ctx.all&&ctx.mode==='read'?' all':''}" id="mushaf">${s.a.map((ay,ai)=>`<div class="ayah" dir="rtl" lang="ar">${ay.map((w,wi)=>`<button class="w" data-a="w" data-v="${ai}:${wi}" id="w${ai}_${wi}"><span class="ar">${w[0]}</span>${trw(s.num,ai,wi)}<span class="g" lang="en" dir="ltr" data-p="${s.num}:${ai+1}:${wi+1}">${w[1]}</span></button>`).join('')}${ctx.mode==='read'?`<button class="an" data-a="pay" data-v="${ai}" data-n="${toAr(ai+1)}" aria-label="Play ayah ${ai+1}">${toAr(ai+1)}</button>`:`<span class="an" aria-label="Ayah ${ai+1}">${toAr(ai+1)}</span>`}</div>`).join('')}</div>
    <div class="wcard" id="wcard" aria-live="polite">${ctx.mode==='hunt'?'Tap the word you think it is!':'Tap a word to hear it, or an ayah number to hear the whole ayah.'}</div>
@@ -2232,7 +2243,7 @@ R.hl=()=>{
    <p class="hround">${HRT[Math.min(r,2)]}</p>
    <div class="mushaf" id="hmus">${pt.map(ai=>`<div class="ayah" dir="rtl" lang="ar">${s.a[ai].map((w,wi)=>`<button class="w${hideW(r,wi)?' hid':''}" data-a="hlw" data-v="${ai}:${wi}" id="w${ai}_${wi}"><span class="ar">${w[0]}</span>${hideW(r,wi)?'':trw(num,ai,wi)}</button>`).join('')}<span class="an">${toAr(ai+1)}</span></div>`).join('')}</div>
    <div class="turn" id="turn" aria-live="polite" hidden><b>Your turn! Say it 🎤</b><span class="tbar"><i id="tbar"></i></span></div>
-   <div class="hlrow"><label class="tog"><input type="checkbox" id="rp"${ctx.norp?'':' checked'}> Pause after each ayah so I can repeat it</label>${slowBtn()}</div>
+   <div class="hlrow"><label class="tog"><input type="checkbox" id="rp"${ctx.norp?'':' checked'}> Pause after each ayah so I can repeat it</label><span class="hlb">${slowBtn()}${repBtn()}</span></div>
    <button class="btn" id="hgo" data-a="hlgo">${IC.play} ${r?'Start round '+(r+1):'Start listening'}</button>
   </main>`;
   document.getElementById('rp').addEventListener('change',e=>{ctx.norp=!e.target.checked});
@@ -5153,6 +5164,69 @@ if(NAT){
 }
 try{window.KK31={kkBack,rec:()=>RC&&RC.url,NAT,bk:()=>({on:!!PREF,ok:bkOk})}}catch(e){}
 
+/* ---------- Dec 24: put one ayah on repeat (asked for by Saif's Quran teacher) ----------
+   On a surah's page and in My Hifz, Listen and repeat: pick an ayah and how many times to hear it, with a pause to say it back if wanted.
+   It uses the chosen reciter and the Slow button like everything else. */
+const RPK='kalimah-rep',RPN=[3,5,10,0];   // 0: until it is stopped
+let REP=null,repWk=null;
+const repPref=()=>{let r=null;try{r=JSON.parse(localStorage.getItem(RPK)||'null')}catch(e){}return {n:r&&RPN.includes(r.n)?r.n:5,p:!(r&&r.p===false)}};
+const repNum=()=>view==='surah'?SU[ctx.s].num:ctx.num;
+const repList=()=>view==='hl'?partsOf(ctx.num)[ctx.k]:SU[SN[repNum()]].a.map((_,i)=>i);
+const repBtn=()=>'<button class="btn ghost sm" data-a="arep">🔁 Repeat an ayah</button>';
+
+/* the panel */
+function repSheet(){
+  const L=repList(),s=SU[SN[repNum()]],q=ctx.rq;
+  openSheet(`<h2>Repeat an ayah</h2>
+   <p class="lab">Which ayah?</p>
+   <div class="rpgrid" id="rpgrid">${L.map(ai=>`<button data-a="arepa" data-v="${ai}" class="${ai===q.ai?'on':''}" aria-pressed="${ai===q.ai}" aria-label="Ayah ${ai+1}">${ai+1}</button>`).join('')}</div>
+   <p class="ar rpar" lang="ar" dir="rtl">${s.a[q.ai].map(w=>w[0]).join(' ')}</p>
+   <p class="lab">How many times?</p>
+   <div class="seg">${RPN.map(n=>`<button data-a="arepn" data-v="${n}" class="${n===q.n?'on':''}" aria-pressed="${n===q.n}">${n||'Until I stop'}</button>`).join('')}</div>
+   <label class="tog"><input type="checkbox" id="rpp"${q.p?' checked':''}> Pause each time so I can say it back</label>
+   <button class="btn" data-a="arepgo">${IC.play} Start</button><button class="btn ghost" data-a="close">Close</button>`);
+  document.getElementById('rpp').addEventListener('change',e=>{ctx.rq.p=e.target.checked});
+}
+/* a tap changes the choice in place, so the panel does not jump */
+const repMark=(act,v)=>document.querySelectorAll(`#sheet [data-a="${act}"]`).forEach(b=>{const on=+b.dataset.v===v;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+A.arep=()=>{const L=repList(),d=repPref(),was=REP?REP.ai:ctx.lastA;
+  if(view==='hl'&&ctx.lp)A.hlgo(null,document.getElementById('hgo'));else stopAudio();
+  ctx.rq={ai:L.includes(was)?was:L[0],n:d.n,p:d.p};repSheet();
+  const h=document.getElementById('rpgrid'),o=h.querySelector('.on');if(o)h.scrollTop=Math.max(0,o.offsetTop-h.offsetTop-50)};
+A.arepa=v=>{ctx.rq.ai=+v;repMark('arepa',+v);const e=document.querySelector('#sheet .rpar');e.textContent=SU[SN[repNum()]].a[+v].map(w=>w[0]).join(' ');e.scrollTop=0};
+A.arepn=v=>{ctx.rq.n=+v;repMark('arepn',+v)};
+A.arepgo=()=>{const q=ctx.rq;try{localStorage.setItem(RPK,JSON.stringify({n:q.n,p:q.p}))}catch(e){}closeSheet();repGo(repNum(),q.ai,q.n,q.p)};
+
+/* playing it */
+function repBar(turn){
+  let b=document.getElementById('arep');if(!REP){if(b)b.remove();return}
+  if(!b){const m=document.getElementById(view==='hl'?'hmus':'mushaf');if(!m)return;b=document.createElement('div');b.id='arep';b.className='arep';b.setAttribute('role','status');m.parentNode.insertBefore(b,m)}
+  const R=REP;b.innerHTML=R.done
+    ?`<span class="rpt"><b>✅ Ayah ${R.ai+1}</b><small>${R.n} times</small></span><button class="btn sm" data-a="arepag">🔁 Again</button><button class="btn ghost sm" data-a="arepx">Close</button>`
+    :`<span class="rpt"><b>🔁 Ayah ${R.ai+1}</b><small>${R.n?`${R.k} of ${R.n}`:`Time ${R.k}`}</small></span>${turn?`<span class="rpy"><b>Your turn! Say it 🎤</b><span class="tbar"><i id="rpb"></i></span></span>`:''}<button class="btn sm" data-a="arepx">${IC.stop} Stop</button>`;
+  if(turn){const i=document.getElementById('rpb');i.style.transition='none';i.style.width='100%';void i.offsetWidth;i.style.transition=`width ${turn}ms linear`;i.style.width='0%'}
+}
+const repHL=(ai,wi)=>{if(view==='surah'){exHL(ai,wi);return}document.querySelectorAll('#hmus .w.playing').forEach(x=>x.classList.remove('playing'));const e=wi<0?null:document.getElementById(`w${ai}_${wi}`);if(e)e.classList.add('playing')};
+const repWake=on=>{try{if(on){if(navigator.wakeLock&&!repWk)navigator.wakeLock.request('screen').then(l=>{if(REP&&!REP.done)repWk=l;else l.release()}).catch(()=>{})}else if(repWk){repWk.release().catch(()=>{});repWk=null}}catch(e){}};
+function repGo(num,ai,n,pause){
+  stopAudio();const sid=seqId,me=REP={num,ai,n,p:pause,k:0},v0=view;ctx.lastA=ai;repWake(true);
+  const live=()=>sid===seqId&&REP===me&&view===v0;
+  const once=()=>{if(!live())return;me.k++;repBar();
+    recAyah(num,ai,{onw:repHL},ms=>{if(!live())return;
+      const last=n&&me.k>=n,gap=pause?Math.round(Math.min(20000,(ms||0)*1.1+1500)):500;
+      if(pause)repBar(gap);
+      setTimeout(()=>{if(!live())return;if(last){me.done=true;repWake(false);repBar();beep(true)}else once()},last&&!pause?200:gap)})};
+  once();
+  const m=document.getElementById(`w${ai}_0`);if(m)m.closest('.ayah').scrollIntoView({block:'center',behavior:'smooth'});
+}
+A.arepx=()=>{stopAudio();repHL(0,-1)};
+A.arepag=()=>{const r=REP;if(r)repGo(r.num,r.ai,r.n,r.p)};
+/* anything that stops the sound ends the repeat too */
+{const _s=stopAudio;stopAudio=function(){_s();if(REP){REP=null;repWake(false);repBar()}}}
+/* the panel starts at the ayah played last */
+{const _p=A.pay;A.pay=(v,b)=>{ctx.lastA=+v;_p(v,b)}}
+try{window.KK32={rep:()=>REP&&{...REP}}}catch(e){}
+
 function hcert(){
   const L=me(),p=P(),all=ctx.h==='ja'||ctx.h==='jt',jt=ctx.h==='jt',c=all?(jt?11:37):Math.max(1,+ctx.h||1),ms=HZALL.filter(n=>hmem(p,n)).map(n=>[hget(p,n).m,n]).sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0);
   const d=all?(jt?JT:JA).map(n=>(hget(p,n)||{}).m||'').sort().pop():(ms[c-1]||[today()])[0],dt=new Date((d||today())+'T12:00:00'),list=all?[]:ms.slice(0,c).map(x=>SU[SN[x[1]]].n);
@@ -5173,7 +5247,7 @@ A.delprize=v=>{S.prizes=(S.prizes||[]).filter(z=>z.id!==v);save();R.parents()};
 
 /* ---------- learners ---------- */
 const sheet=document.getElementById('sheet'),panel=sheet.querySelector('.panel');
-function openSheet(h){panel.innerHTML=h;sheet.hidden=false}
+function openSheet(h){const was=sheet.hidden;panel.innerHTML=h;sheet.hidden=false;if(was)panel.scrollTop=0}
 function closeSheet(){sheet.hidden=true}
 A.close=()=>{if(S.learners.length){recStop();closeSheet()}};
 A.who=()=>{const L=me();openSheet(`<h2>Who’s learning?</h2>
